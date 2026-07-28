@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Clock, TrendingUp } from 'lucide-react';
 import { formatTourPrice, isTourPriceVisible } from '@/lib/tour-options';
 import { normalizeCategoryKey } from '@/lib/tour-category';
+import { focalToObjectPosition } from '@/lib/image-focal';
 
 interface TourCardProps {
   tour: any;
@@ -18,6 +19,10 @@ export function TourCard({ tour, index }: TourCardProps) {
   const imageUrl =
     tour.hero_image_url || tour.hero_image || tour.thumbnail_url || tour.thumbnail || '/placeholder.jpg';
   const heroImage = optimizeImageUrl(imageUrl);
+  const objectPosition = focalToObjectPosition(
+    tour.hero_image_focal_x,
+    tour.hero_image_focal_y
+  );
   const categoryKey = normalizeCategoryKey(tour.category) || 'tour';
   const categoryLabel =
     categoryKey === 'international'
@@ -45,6 +50,7 @@ export function TourCard({ tour, index }: TourCardProps) {
               src={heroImage}
               alt={tour.title}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              style={{ objectPosition }}
               loading="lazy"
             />
           </div>

@@ -11,6 +11,7 @@ import { formatTourPrice, isTourPriceVisible } from '@/lib/tour-options';
 import { buildSocialMetadata, SITE_NAME } from '@/lib/seo';
 import { normalizeCategoryKey } from '@/lib/tour-category';
 import { cn } from '@/lib/utils';
+import { focalToObjectPosition } from '@/lib/image-focal';
 import {
   Clock,
   TrendingUp,
@@ -221,7 +222,12 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
               src={tour.hero_image_url || tour.thumbnail_url || '/og-default.jpg'}
               alt={tour.title}
               className="h-full w-full object-cover"
-              style={{ objectPosition: 'center 40%' }}
+              style={{
+                objectPosition: focalToObjectPosition(
+                  tour.hero_image_focal_x,
+                  tour.hero_image_focal_y
+                ),
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25" />
           </div>

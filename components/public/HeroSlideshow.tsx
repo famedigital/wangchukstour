@@ -7,20 +7,23 @@ import { ArrowRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
+import { focalToObjectPosition } from '@/lib/image-focal';
 
 interface HeroSlide {
   id: string;
-  title: string;
-  subtitle: string;
-  description: string;
+  title?: string | null;
+  subtitle?: string | null;
+  description?: string | null;
   image_public_id: string;
   image_url: string;
   mobile_image_public_id?: string | null;
   mobile_image_url?: string | null;
+  image_focal_x?: number | null;
+  image_focal_y?: number | null;
   cta_text?: string | null;
   cta_link?: string | null;
-  slide_order: number;
-  is_active: boolean;
+  slide_order?: number | null;
+  is_active?: boolean | null;
 }
 
 const optimizeImageUrl = (url: string) => url;
@@ -160,11 +163,13 @@ export function HeroSlideshow({
           >
             <img
               src={optimizeImageUrl(slide.image_url)}
-              alt={slide.title}
+              alt={slide.title || 'Hero slide'}
               className="h-full w-full object-cover"
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchPriority={index === 0 ? 'high' : 'auto'}
-              style={{ objectPosition: 'center 35%' }}
+              style={{
+                objectPosition: focalToObjectPosition(slide.image_focal_x, slide.image_focal_y),
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/25" />
           </motion.div>
@@ -182,8 +187,8 @@ export function HeroSlideshow({
               transition={{ duration: 0.5 }}
             >
               <HeroContent
-                headline={currentSlide.title}
-                tagline={currentSlide.subtitle || currentSlide.description}
+                headline={currentSlide.title || 'Discover Bhutan'}
+                tagline={currentSlide.subtitle || currentSlide.description || ''}
                 ctaText={currentSlide.cta_text || 'Explore Tours'}
                 ctaLink={currentSlide.cta_link || '/tours'}
                 brandName={brand.name}

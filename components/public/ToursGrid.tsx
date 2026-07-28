@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { formatTourPrice, isTourPriceVisible } from '@/lib/tour-options';
 import { categoryMatches } from '@/lib/tour-category';
+import { focalToObjectPosition } from '@/lib/image-focal';
 
 interface Tour {
   id: string;
@@ -27,6 +28,8 @@ interface Tour {
   tagline: string;
   hero_image_url: string;
   thumbnail_url: string;
+  hero_image_focal_x?: number | null;
+  hero_image_focal_y?: number | null;
   category: string;
   duration: number;
   price: number;
@@ -372,6 +375,12 @@ export function ToursGrid({ tours }: ToursGridProps) {
                               src={tour.hero_image_url || tour.thumbnail_url}
                               alt={tour.title}
                               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                              style={{
+                                objectPosition: focalToObjectPosition(
+                                  tour.hero_image_focal_x,
+                                  tour.hero_image_focal_y
+                                ),
+                              }}
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
