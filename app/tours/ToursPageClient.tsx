@@ -73,7 +73,7 @@ export function ToursPageClient({ tours }: { tours: any[] }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Navigation />
+      <Navigation forceSolid />
 
       <main className="flex-1">
         <section className="border-b border-border bg-muted/30 pt-32 pb-16 md:pt-40 md:pb-20">
