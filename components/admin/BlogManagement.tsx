@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Calendar, Clock, Star, Loader2, FileText } from 'lucide-react';
-import { RichTextEditor } from './RichTextEditor';
 import { BlogEditor } from './BlogEditor';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
