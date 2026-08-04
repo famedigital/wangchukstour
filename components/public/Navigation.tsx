@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { Home, Compass, Users, Book, MessageCircle, ChevronDown } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useCompanyBrand } from '@/hooks/use-company-brand';
 import { useWhatsAppHref } from '@/hooks/use-whatsapp-link';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -21,7 +20,6 @@ type TourCategory = { name: string; slug: string };
 
 export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
   const pathname = usePathname();
-  const brand = useCompanyBrand();
   const whatsappHref = useWhatsAppHref();
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
