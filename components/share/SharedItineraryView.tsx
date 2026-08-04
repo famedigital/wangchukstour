@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, MapPin, Calendar, Users, User, Car, Building2 } from 'lucide-react';
 
 import { useCompanyBrand } from '@/hooks/use-company-brand';
+import { BrandLogo } from '@/components/BrandLogo';
 
 type ItineraryDay = {
   day?: string | number;
@@ -108,11 +109,7 @@ export function SharedItineraryView({
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-5">
-          <img
-            src="https://res.cloudinary.com/hckgrdeh/image/upload/v1782962660/wangchukstlogo_usxclz.png"
-            alt={brand.name}
-            className="h-10 w-auto"
-          />
+          <BrandLogo height={40} className="h-10" />
           <div>
             <p className="font-heading text-sm font-semibold">{brand.name}</p>
             <p className="text-xs text-stone-500">
