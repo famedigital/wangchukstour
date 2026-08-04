@@ -1,33 +1,80 @@
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-/** Official-style Facebook “f” mark (Simple Icons path). */
+/**
+ * Official Facebook App icon — blue rounded square + white “f”
+ * Brand blue: #1877F2
+ */
 export function FacebookIcon({ className, ...props }: IconProps) {
   return (
     <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
+      viewBox="0 0 40 40"
+      fill="none"
       aria-hidden="true"
       className={className}
       {...props}
     >
-      <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
+      <rect width="40" height="40" rx="10" fill="#1877F2" />
+      <path
+        fill="#FFFFFF"
+        d="M27.5 25.75l.7-4.55h-4.37v-2.95c0-1.24.61-2.46 2.56-2.46H28.5V12.12S26.7 11.8 25 11.8c-3.58 0-5.92 2.17-5.92 6.1v3.3H15v4.55h4.08V34h5.05V25.75h3.37z"
+      />
     </svg>
   );
 }
 
-/** Official-style Instagram glyph (Simple Icons path). */
+/**
+ * Official Instagram App icon — brand gradient + white camera glyph
+ */
 export function InstagramIcon({ className, ...props }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+  const radialId = `ig-radial-${uid}`;
+  const linearId = `ig-linear-${uid}`;
+
   return (
     <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
+      viewBox="0 0 40 40"
+      fill="none"
       aria-hidden="true"
       className={className}
       {...props}
     >
-      <path d="M12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+      <defs>
+        <radialGradient
+          id={radialId}
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(10 35) rotate(-55) scale(45)"
+        >
+          <stop stopColor="#FFDD55" />
+          <stop offset="0.25" stopColor="#FF543E" />
+          <stop offset="0.55" stopColor="#C837AB" />
+          <stop offset="1" stopColor="#2554C7" />
+        </radialGradient>
+        <linearGradient id={linearId} x1="0" y1="40" x2="40" y2="0">
+          <stop stopColor="#FFDD55" />
+          <stop offset="0.35" stopColor="#FF543E" />
+          <stop offset="0.65" stopColor="#C837AB" />
+          <stop offset="1" stopColor="#405DE6" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="10" fill={`url(#${radialId})`} />
+      <rect width="40" height="40" rx="10" fill={`url(#${linearId})`} fillOpacity="0.55" />
+      <rect
+        x="10"
+        y="10"
+        width="20"
+        height="20"
+        rx="6"
+        stroke="#FFFFFF"
+        strokeWidth="2.25"
+        fill="none"
+      />
+      <circle cx="20" cy="20" r="5" stroke="#FFFFFF" strokeWidth="2.25" fill="none" />
+      <circle cx="26.75" cy="13.25" r="1.6" fill="#FFFFFF" />
     </svg>
   );
 }

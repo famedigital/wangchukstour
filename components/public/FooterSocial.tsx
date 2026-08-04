@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentType, type SVGProps } from 'react';
 import Link from 'next/link';
 import { mergeContactContent } from '@/lib/content/contact';
 import { FacebookIcon, InstagramIcon } from '@/components/icons/social';
+import { cn } from '@/lib/utils';
 
 type SocialIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -34,7 +35,7 @@ function normalizeUrl(url?: string | null): string | null {
 }
 
 /**
- * Facebook + Instagram with official-style brand glyphs.
+ * Facebook + Instagram using original multi-color brand app icons.
  * Sources: Contact Settings CMS, then SEO / site_settings via /api/social.
  */
 export function FooterSocial() {
@@ -84,7 +85,7 @@ export function FooterSocial() {
   if (links.length === 0) return null;
 
   return (
-    <div className="flex flex-row flex-wrap items-center gap-2">
+    <div className="flex flex-row flex-wrap items-center gap-3">
       {links.map((social) => {
         const Icon = social.icon;
         return (
@@ -94,10 +95,14 @@ export function FooterSocial() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={social.name}
-            className="inline-flex items-center gap-2 rounded-full border border-secondary-foreground/15 px-4 py-2 text-sm text-secondary-foreground/85 transition-colors hover:border-accent/40 hover:text-accent"
+            title={social.name}
+            className={cn(
+              'inline-flex size-10 items-center justify-center rounded-[10px]',
+              'shadow-sm transition-transform hover:scale-105 focus-visible:outline-none',
+              'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-secondary'
+            )}
           >
-            <Icon className="size-4 shrink-0" />
-            <span className="font-medium">{social.name}</span>
+            <Icon className="size-10" />
           </Link>
         );
       })}
