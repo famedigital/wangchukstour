@@ -211,7 +211,7 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Navigation />
+      <Navigation forceSolid />
 
       <main className="flex-1">
         {/* Hero */}

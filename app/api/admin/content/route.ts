@@ -181,6 +181,9 @@ export async function POST(request: NextRequest) {
       revalidatePath('/', 'layout');
     } else if (pageType === 'about') {
       revalidatePath('/about');
+    } else if (pageType === 'home') {
+      revalidatePath('/');
+      revalidatePath('/', 'layout');
     }
 
     return NextResponse.json({
@@ -204,6 +207,44 @@ function getDefaultContent(pageType: string) {
       statistics: [],
       timeline: [],
       team: []
+    },
+    home: {
+      differentiators: {
+        eyebrow: 'Why Choose Us',
+        title: 'The Wangchuks',
+        titleAccent: 'Difference',
+        items: [
+          {
+            icon: 'Heart',
+            title: 'Local Expertise',
+            description:
+              'Bhutanese-owned since 2008. We know every trail and temple in the Himalayan kingdom.',
+          },
+          {
+            icon: 'Shield',
+            title: 'Authentic Experiences',
+            description:
+              'No tourist traps. Genuine Bhutanese culture, real communities, meaningful connections.',
+          },
+          {
+            icon: 'Mountain',
+            title: 'Sustainable Tourism',
+            description:
+              'Responsible tourism that respects environment and preserves cultural heritage.',
+          },
+          {
+            icon: 'Clock',
+            title: '24/7 Support',
+            description:
+              'Always available to assist you throughout your journey, from planning to departure.',
+          },
+        ],
+      },
+      featured: {
+        eyebrow: 'Curated experiences',
+        title: 'Featured journeys',
+        subtitle: 'Our most loved experiences, crafted with care and attention to every detail.',
+      },
     },
     contact: {
       hero: { title: 'Contact Us', subtitle: 'Get in touch' },

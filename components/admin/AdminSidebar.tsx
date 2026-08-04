@@ -61,6 +61,7 @@ const navigationSections: { title: string; items: NavItem[] }[] = [
     title: 'Website content',
     items: [
       { id: 'hero', label: 'Hero slides', icon: Images, href: '/admin/hero' },
+      { id: 'homepage', label: 'Homepage', icon: Home, href: '/admin/homepage' },
       { id: 'tours', label: 'Tours', icon: MapPin, href: '/admin/tours' },
       { id: 'blog', label: 'Blog', icon: FileText, href: '/admin/blog' },
       { id: 'media', label: 'Media library', icon: Image, href: '/admin/media' },
