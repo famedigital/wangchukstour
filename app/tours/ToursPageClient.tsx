@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Navigation } from '@/components/public/Navigation';
 import { Footer } from '@/components/public/Footer';
-import { TourCard } from '@/components/public/TourCard';
+import { TourCards } from '@/components/public/TourCards';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { ScrollReveal, StaggerChildren } from '@/components/ui/scroll-reveal';
+import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Compass, X, ArrowRight, Mail, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { categoryMatches } from '@/lib/tour-category';
@@ -151,13 +151,7 @@ export function ToursPageClient({ tours }: { tours: any[] }) {
             </div>
 
             {filteredTours.length > 0 ? (
-              <StaggerChildren>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3 xl:gap-8">
-                  {filteredTours.map((tour, index) => (
-                    <TourCard key={tour.id} tour={tour} index={index} />
-                  ))}
-                </div>
-              </StaggerChildren>
+              <TourCards tours={filteredTours} />
             ) : (
               <div className="py-20 text-center">
                 <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-muted">

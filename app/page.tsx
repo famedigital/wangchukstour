@@ -10,7 +10,7 @@ import { TestimonialsSection } from '@/components/public/TestimonialsSection';
 // Force dynamic rendering for this page since it uses cookies
 export const dynamic = 'force-dynamic';
 import { DifferentiatorsSection } from '@/components/public/DifferentiatorsSection';
-import { TourCard } from '@/components/public/TourCard';
+import { TourCards } from '@/components/public/TourCards';
 import { CTASection } from '@/components/public/CTASection';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -107,20 +107,16 @@ export default async function HomePage() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3">
-            {featuredTours.length > 0 ? (
-              featuredTours.map((tour, index) => (
-                <TourCard key={tour.id} tour={tour} index={index} />
-              ))
-            ) : (
-              <div className="col-span-full py-16 text-center">
+          {featuredTours.length > 0 ? (
+            <TourCards tours={featuredTours} />
+          ) : (
+              <div className="py-16 text-center">
                 <p className="text-lg text-muted-foreground">No featured tours available at the moment.</p>
                 <Link href="/tours" className={cn(buttonVariants({ variant: 'outline' }), 'mt-6')}>
                   View All Tours
                 </Link>
               </div>
             )}
-          </div>
 
           {featuredTours.length > 0 && (
             <ScrollReveal direction="up" className="mt-14 text-center md:mt-16">
