@@ -11,6 +11,10 @@ type TeamMembersProps = {
   members: AboutTeamMember[];
 };
 
+/**
+ * Mobile: horizontal snap — exactly one team member per screen.
+ * sm+: multi-column grid.
+ */
 export function TeamMembers({ members }: TeamMembersProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -20,42 +24,54 @@ export function TeamMembers({ members }: TeamMembersProps) {
     if (!el) return;
 
     const onScroll = () => {
-      const width = el.clientWidth;
+      const slide = el.firstElementChild as HTMLElement | null;
+      const width = slide?.offsetWidth || el.clientWidth;
       if (width <= 0) return;
-      const index = Math.round(el.scrollLeft / width);
-      setActive(Math.min(Math.max(index, 0), members.length - 1));
+      setActive(Math.min(Math.max(Math.round(el.scrollLeft / width), 0), members.length - 1));
     };
 
     el.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
     return () => el.removeEventListener('scroll', onScroll);
   }, [members.length]);
 
   const scrollTo = (index: number) => {
     const el = scrollerRef.current;
     if (!el) return;
+    const slide = el.children[index] as HTMLElement | undefined;
+    if (slide) {
+      el.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+      return;
+    }
     el.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' });
   };
+
+  if (!members.length) return null;
 
   return (
     <div>
       <div
         ref={scrollerRef}
         className={cn(
-          // Mobile: one full-width card per snap
-          '-mx-4 flex snap-x snap-mandatory gap-0 overflow-x-auto px-0 pb-1',
-          '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          // Tablet/desktop: grid
-          'md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible lg:grid-cols-3'
+          // Mobile: one member fills the screen width
+          'flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain',
+          '-mx-4 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          // Desktop grid
+          'sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible lg:grid-cols-3'
         )}
       >
         {members.map((member, index) => (
           <div
             key={`${member.name}-${index}`}
-            className="w-full shrink-0 snap-center px-4 md:w-auto md:shrink md:snap-align-none md:px-0"
+            className={cn(
+              // Critical: basis/min-width lock so each slide = one screen
+              'box-border w-full min-w-full shrink-0 basis-full snap-start px-4',
+              'sm:min-w-0 sm:w-auto sm:basis-auto sm:shrink sm:snap-align-none sm:px-0'
+            )}
           >
-            <Card className="h-full border-border shadow-none">
-              <CardContent className="p-5 text-center sm:p-6">
-                <div className="relative mx-auto mb-4 size-28 overflow-hidden rounded-full bg-muted sm:size-28">
+            <Card className="h-full min-h-[22rem] border-border shadow-none sm:min-h-0">
+              <CardContent className="flex h-full flex-col items-center justify-center p-6 text-center sm:p-6">
+                <div className="relative mx-auto mb-5 size-32 overflow-hidden rounded-full bg-muted sm:mb-4 sm:size-28">
                   {member.image ? (
                     <TeamMemberAvatar
                       src={member.image}
@@ -64,18 +80,20 @@ export function TeamMembers({ members }: TeamMembersProps) {
                     />
                   ) : (
                     <div className="flex size-full items-center justify-center">
-                      <Users className="size-10 text-muted-foreground sm:size-12" />
+                      <Users className="size-12 text-muted-foreground" />
                     </div>
                   )}
                 </div>
-                <h3 className="font-heading mb-1 text-base font-semibold sm:text-lg">
+                <h3 className="font-heading mb-1 text-lg font-semibold sm:text-lg">
                   {member.name}
                 </h3>
                 {member.role ? (
-                  <p className="mb-2 text-sm font-medium text-primary">{member.role}</p>
+                  <p className="mb-3 text-sm font-medium text-primary">{member.role}</p>
                 ) : null}
                 {member.bio ? (
-                  <p className="text-sm leading-relaxed text-muted-foreground">{member.bio}</p>
+                  <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                    {member.bio}
+                  </p>
                 ) : null}
               </CardContent>
             </Card>
@@ -84,7 +102,7 @@ export function TeamMembers({ members }: TeamMembersProps) {
       </div>
 
       {members.length > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-2 md:hidden">
+        <div className="mt-5 flex items-center justify-center gap-2 sm:hidden">
           {members.map((member, index) => (
             <button
               key={`dot-${member.name}-${index}`}
@@ -93,8 +111,8 @@ export function TeamMembers({ members }: TeamMembersProps) {
               aria-current={active === index}
               onClick={() => scrollTo(index)}
               className={cn(
-                'size-2 rounded-full transition-colors',
-                active === index ? 'bg-primary' : 'bg-muted-foreground/30'
+                'h-2 rounded-full transition-all',
+                active === index ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/30'
               )}
             />
           ))}
