@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { Home, Compass, Users, Book, MessageCircle, ChevronDown } from 'lucide-react';
+import { Home, Compass, Users, Book, MessageCircle, ChevronDown, LogIn } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useWhatsAppHref } from '@/hooks/use-whatsapp-link';
@@ -138,8 +138,20 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
               ))}
 
             <Link
+              href="/admin/login"
+              aria-label="Admin login"
+              title="Login"
+              className={cn(
+                desktopLink(pathname?.startsWith('/admin')),
+                'ml-2 inline-flex size-9 items-center justify-center p-0'
+              )}
+            >
+              <LogIn className="size-4" />
+            </Link>
+
+            <Link
               href="/contact#contact-form"
-              className={cn(buttonVariants({ size: 'sm' }), 'ml-4')}
+              className={cn(buttonVariants({ size: 'sm' }), 'ml-2')}
             >
               Get Quote
             </Link>
