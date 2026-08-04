@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
 import { authFetch } from '@/lib/auth/fetch';
+import { BrandLogo } from '@/components/BrandLogo';
 
 interface NavItem {
   id: string;
@@ -256,11 +257,7 @@ export function AdminSidebar({
         >
           {!isCollapsed ? (
             <div className="flex min-w-0 items-center gap-2.5 px-1">
-              <img
-                src="https://res.cloudinary.com/hckgrdeh/image/upload/v1782962660/wangchukstlogo_usxclz.png"
-                alt={brand.name}
-                className="h-9 w-auto object-contain shrink-0"
-              />
+              <BrandLogo height={36} className="h-9 shrink-0" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">Admin</p>
                 <p className="truncate text-xs text-muted-foreground">
@@ -269,11 +266,7 @@ export function AdminSidebar({
               </div>
             </div>
           ) : (
-            <img
-              src="https://res.cloudinary.com/hckgrdeh/image/upload/v1782962660/wangchukstlogo_usxclz.png"
-              alt="Logo"
-              className="h-8 w-auto object-contain"
-            />
+            <BrandLogo height={32} className="h-8" alt="Logo" />
           )}
 
           <Button

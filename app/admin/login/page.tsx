@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { AdminPwaRegister } from '@/components/admin/AdminPwaRegister';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
+import { BrandLogo } from '@/components/BrandLogo';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -57,11 +58,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mb-4 inline-flex items-center justify-center">
-            <img
-              src="https://res.cloudinary.com/hckgrdeh/image/upload/v1782962660/wangchukstlogo_usxclz.png"
-              alt={brand.name}
-              className="h-20 w-auto object-contain"
-            />
+            <BrandLogo height={80} priority className="h-20" />
           </div>
           <h1 className="font-heading mb-2 text-3xl font-semibold text-foreground">Admin Login</h1>
           <p className="text-muted-foreground">{brand.name}</p>

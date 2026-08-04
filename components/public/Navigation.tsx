@@ -8,6 +8,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
 import { useWhatsAppHref } from '@/hooks/use-whatsapp-link';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const baseNavLinks = [
   { name: 'Home', href: '/', icon: Home },
@@ -75,10 +76,10 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
       >
         <div className="container flex h-16 items-center justify-between xl:h-[4.5rem]">
           <Link href="/" className="group flex items-center gap-3">
-            <img
-              src="https://res.cloudinary.com/hckgrdeh/image/upload/v1782962660/wangchukstlogo_usxclz.png"
-              alt={brand.name}
-              className="h-11 w-auto object-contain transition-opacity duration-300 group-hover:opacity-90 xl:h-12"
+            <BrandLogo
+              height={48}
+              priority
+              className="h-11 transition-opacity duration-300 group-hover:opacity-90 xl:h-12"
             />
           </Link>
 
