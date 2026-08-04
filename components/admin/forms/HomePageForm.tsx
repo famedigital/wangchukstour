@@ -6,7 +6,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FormField, FormTextarea } from '@/components/ui/form-field';
 import { Loader2, Save, Plus, Trash2 } from 'lucide-react';
-import { HOME_DEFAULTS, mergeHomeContent, type HomeContent } from '@/lib/content/home';
+import { HOME_DEFAULTS, mergeHomeContent, type HomeContent } from '@/lib/content/home'
+import {
+  DEFAULT_SECTION_TITLE_COLOR,
+  SECTION_TITLE_COLOR_PRESETS,
+  sanitizeCssColor,
+} from '@/lib/hero-title-color';
 
 const ICON_OPTIONS = ['Heart', 'Shield', 'Mountain', 'Clock', 'Users', 'Compass', 'Star', 'Globe']
 
@@ -158,6 +163,79 @@ export function HomePageForm() {
               }))
             }
           />
+
+          <div className="space-y-2 rounded-lg border border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium">Title color</p>
+                <p className="text-xs text-muted-foreground">
+                  Color for “Featured journeys” on the homepage
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  aria-label="Featured title color"
+                  value={
+                    /^#([0-9a-fA-F]{6})$/.test(content.featured.titleColor)
+                      ? content.featured.titleColor
+                      : DEFAULT_SECTION_TITLE_COLOR
+                  }
+                  onChange={(e) =>
+                    setContent((prev) => ({
+                      ...prev,
+                      featured: { ...prev.featured, titleColor: e.target.value },
+                    }))
+                  }
+                  className="h-10 w-12 cursor-pointer rounded border border-border bg-transparent p-1"
+                />
+                <input
+                  type="text"
+                  value={content.featured.titleColor}
+                  onChange={(e) =>
+                    setContent((prev) => ({
+                      ...prev,
+                      featured: { ...prev.featured, titleColor: e.target.value },
+                    }))
+                  }
+                  placeholder="#9f1239"
+                  className="h-10 w-32 rounded-md border border-input bg-background px-3 text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SECTION_TITLE_COLOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  onClick={() =>
+                    setContent((prev) => ({
+                      ...prev,
+                      featured: { ...prev.featured, titleColor: preset.value },
+                    }))
+                  }
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    content.featured.titleColor.toLowerCase() === preset.value.toLowerCase()
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                  }`}
+                >
+                  <span
+                    className="size-3 rounded-full ring-1 ring-black/10"
+                    style={{ backgroundColor: preset.value }}
+                  />
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <p
+              className="font-accent truncate rounded-md bg-muted px-3 py-2 text-xl font-medium"
+              style={{ color: sanitizeCssColor(content.featured.titleColor) }}
+            >
+              {content.featured.title || 'Preview title color'}
+            </p>
+          </div>
+
           <FormTextarea
             label="Subtitle"
             value={content.featured.subtitle}

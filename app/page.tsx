@@ -98,7 +98,10 @@ export default async function HomePage() {
               <p className="mb-3 text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
                 {homeContent.featured.eyebrow}
               </p>
-              <h2 className="font-accent text-3xl font-medium tracking-tight text-foreground md:text-4xl lg:text-5xl">
+              <h2
+                className="font-accent text-3xl font-medium tracking-tight md:text-4xl lg:text-5xl"
+                style={{ color: homeContent.featured.titleColor }}
+              >
                 {homeContent.featured.title}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">

@@ -16,6 +16,7 @@ export type HomeContent = {
   featured: {
     eyebrow: string
     title: string
+    titleColor: string
     subtitle: string
   }
 }
@@ -55,9 +56,15 @@ export const HOME_DEFAULTS: HomeContent = {
   featured: {
     eyebrow: 'Curated experiences',
     title: 'Featured journeys',
+    titleColor: '#9f1239',
     subtitle: 'Our most loved experiences, crafted with care and attention to every detail.',
   },
 }
+
+import {
+  DEFAULT_SECTION_TITLE_COLOR,
+  sanitizeCssColor,
+} from '@/lib/hero-title-color'
 
 const ALLOWED_ICONS = new Set(['Heart', 'Shield', 'Mountain', 'Clock', 'Users', 'Compass', 'Star', 'Globe'])
 
@@ -103,7 +110,12 @@ export function mergeHomeContent(raw: unknown): HomeContent {
     featured: {
       eyebrow: asString(featuredRaw.eyebrow, HOME_DEFAULTS.featured.eyebrow),
       title: asString(featuredRaw.title, HOME_DEFAULTS.featured.title),
+      titleColor: sanitizeCssColor(
+        typeof featuredRaw.titleColor === 'string' ? featuredRaw.titleColor : null,
+        DEFAULT_SECTION_TITLE_COLOR
+      ),
       subtitle: asString(featuredRaw.subtitle, HOME_DEFAULTS.featured.subtitle),
     },
   }
 }
+
