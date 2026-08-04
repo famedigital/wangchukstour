@@ -62,7 +62,9 @@ export default function NewBlogPostPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Create New Blog Post</h1>
-            <p className="text-gray-500 mt-1">Write and publish your new article</p>
+            <p className="text-gray-500 mt-1">
+              Write with a simple document editor — format text like Google Docs
+            </p>
           </div>
           <Button
             onClick={handleCancel}
