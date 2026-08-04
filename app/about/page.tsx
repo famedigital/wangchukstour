@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { Navigation } from '@/components/public/Navigation';
 import { Footer } from '@/components/public/Footer';
+import { TeamMemberAvatar } from '@/components/public/TeamMemberAvatar';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getAboutPageContent } from '@/lib/content/get-about';
+import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url';
 import {
   Heart,
   Mountain,
@@ -53,13 +55,9 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const valueIcons = [Heart, Shield, Users, Mountain, Award, Sparkles];
 
+/** Safe resize — strips any transforms already on the CMS URL before applying new ones. */
 function optimizeImageUrl(url: string, width: number, height: number) {
-  if (!url) return '';
-  if (url.includes('cloudinary')) {
-    const transformations = `q_auto,f_auto,w_${width},h_${height},c_fill`;
-    return url.replace('/image/upload/', `/image/upload/${transformations}/`);
-  }
-  return url;
+  return optimizeCloudinaryUrl(url, { width, height, crop: 'fill' });
 }
 
 function getIcon(iconName?: string, index = 0) {
@@ -233,9 +231,8 @@ export default async function AboutPage() {
                     <CardContent className="p-4 text-center sm:p-6">
                       <div className="relative mx-auto mb-3 size-20 overflow-hidden rounded-full bg-muted sm:mb-4 sm:size-28">
                         {member.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={optimizeImageUrl(member.image, 400, 400)}
+                          <TeamMemberAvatar
+                            src={member.image}
                             alt={member.name}
                             className="size-full object-cover"
                           />

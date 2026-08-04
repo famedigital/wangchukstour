@@ -95,7 +95,19 @@ export function mergeAboutContent(raw: unknown): AboutContent {
     : []
 
   const team = Array.isArray(data.team)
-    ? data.team.filter((m: any) => m && (m.name || m.role || m.bio))
+    ? data.team
+        .filter((m: any) => m && (m.name || m.role || m.bio))
+        .map((m: any) => {
+          const rawImage = m.image ?? m.image_url ?? m.photo ?? m.avatar
+          const image =
+            typeof rawImage === 'string' && rawImage.trim() ? rawImage.trim() : undefined
+          return {
+            name: typeof m.name === 'string' ? m.name : '',
+            role: typeof m.role === 'string' ? m.role : '',
+            bio: typeof m.bio === 'string' ? m.bio : '',
+            ...(image ? { image } : {}),
+          }
+        })
     : []
 
   return {

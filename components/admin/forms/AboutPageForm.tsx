@@ -87,7 +87,16 @@ export function AboutPageForm() {
     if (!mediaPickerTarget) return;
 
     const { section, field, index } = mediaPickerTarget;
-    const imageUrl = typeof media === 'string' ? media : media.secure_url;
+    // Prefer delivery URL; never persist thumbnail_url (often already transformed).
+    const imageUrl =
+      typeof media === 'string'
+        ? media
+        : media?.secure_url || media?.url || '';
+
+    if (!imageUrl) {
+      setMediaPickerOpen(false);
+      return;
+    }
 
     setContent(prev => {
       const updated = { ...prev };
