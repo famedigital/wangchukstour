@@ -103,6 +103,9 @@ export interface HeroSlide {
   image_focal_y?: number | null;
   cta_text?: string | null;
   cta_link?: string | null;
+  /** Stored in DB as cta_style until title_color column is migrated */
+  cta_style?: string | null;
+  title_color?: string | null;
   slide_order?: number | null;
   is_active?: boolean | null;
   created_at?: string | null;

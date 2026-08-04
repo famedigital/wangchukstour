@@ -12,6 +12,11 @@ import { FormField, FormTextarea } from '@/components/ui/form-field';
 import { MediaPickerModal } from '@/components/admin/MediaPickerModal';
 import { ImageFocalPicker } from '@/components/admin/ImageFocalPicker';
 import { clampFocal } from '@/lib/image-focal';
+import {
+  DEFAULT_HERO_TITLE_COLOR,
+  HERO_TITLE_COLOR_PRESETS,
+  sanitizeCssColor,
+} from '@/lib/hero-title-color';
 
 interface HeroSlide {
   id: string;
@@ -26,6 +31,8 @@ interface HeroSlide {
   image_focal_y?: number | null;
   cta_text?: string;
   cta_link?: string;
+  cta_style?: string | null;
+  title_color?: string | null;
   slide_order: number;
   is_active: boolean;
   created_at: string;
@@ -167,7 +174,17 @@ export function HeroSlidesManagement() {
 
                 {/* Slide Details */}
                 <div className="mb-3">
-                  <h3 className="font-bold text-lg truncate">{slide.title || 'Untitled'}</h3>
+                  <h3
+                    className="font-bold text-lg truncate"
+                    style={{
+                      color: sanitizeCssColor(
+                        slide.title_color || slide.cta_style,
+                        'inherit'
+                      ),
+                    }}
+                  >
+                    {slide.title || 'Untitled'}
+                  </h3>
                   <p className="text-sm text-muted-foreground truncate">{slide.subtitle || slide.description || 'No description'}</p>
                   {slide.cta_text && (
                     <p className="text-xs text-primary mt-1">CTA: {slide.cta_text}</p>
@@ -271,6 +288,10 @@ function HeroSlideForm({
     image_focal_y: clampFocal(slide?.image_focal_y),
     cta_text: slide?.cta_text || '',
     cta_link: slide?.cta_link || '',
+    title_color: sanitizeCssColor(
+      slide?.title_color || slide?.cta_style,
+      DEFAULT_HERO_TITLE_COLOR
+    ),
     slide_order: slide?.slide_order || 0,
     is_active: slide?.is_active ?? true,
   });
@@ -317,6 +338,63 @@ function HeroSlideForm({
           onChange={(e) => handleChange('subtitle', e.target.value)}
           placeholder="Subtitle text"
         />
+      </div>
+
+      <div className="space-y-2 rounded-lg border border-border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium">Title color</p>
+            <p className="text-xs text-muted-foreground">
+              Headline color on the public hero (not white by default)
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              aria-label="Title color picker"
+              value={
+                /^#([0-9a-fA-F]{6})$/.test(formData.title_color)
+                  ? formData.title_color
+                  : DEFAULT_HERO_TITLE_COLOR
+              }
+              onChange={(e) => handleChange('title_color', e.target.value)}
+              className="h-10 w-12 cursor-pointer rounded border border-border bg-transparent p-1"
+            />
+            <input
+              type="text"
+              value={formData.title_color}
+              onChange={(e) => handleChange('title_color', e.target.value)}
+              placeholder="#c4a35a"
+              className="h-10 w-32 rounded-md border border-input bg-background px-3 text-sm"
+            />
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {HERO_TITLE_COLOR_PRESETS.map((preset) => (
+            <button
+              key={preset.value}
+              type="button"
+              onClick={() => handleChange('title_color', preset.value)}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                formData.title_color.toLowerCase() === preset.value.toLowerCase()
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+              }`}
+            >
+              <span
+                className="size-3 rounded-full ring-1 ring-black/10"
+                style={{ backgroundColor: preset.value }}
+              />
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <p
+          className="font-accent truncate rounded-md bg-secondary px-3 py-2 text-lg font-medium"
+          style={{ color: sanitizeCssColor(formData.title_color) }}
+        >
+          {formData.title || 'Preview title color'}
+        </p>
       </div>
 
       <FormTextarea

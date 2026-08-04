@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { isAuthError, requireAuth } from '@/lib/auth/require-auth';
+import {
+  DEFAULT_HERO_TITLE_COLOR,
+  sanitizeCssColor,
+} from '@/lib/hero-title-color';
 
 export async function PATCH(
   request: NextRequest,
@@ -14,15 +18,44 @@ export async function PATCH(
     const body = await request.json();
     const supabase = createAdminClient();
 
-    const { data: slide, error } = await supabase
+    const updateData: Record<string, unknown> = { ...body };
+
+    if (body.title_color !== undefined || body.cta_style !== undefined) {
+      const titleColor = sanitizeCssColor(
+        body.title_color ?? body.cta_style,
+        DEFAULT_HERO_TITLE_COLOR
+      );
+      updateData.cta_style = titleColor;
+      updateData.title_color = titleColor;
+    }
+
+    let { data: slide, error } = await supabase
       .from('hero_slides')
-      .update(body)
+      .update(updateData)
       .eq('id', id)
       .select()
       .single();
 
+    if (error && /title_color/i.test(error.message || '')) {
+      delete updateData.title_color;
+      const retry = await supabase
+        .from('hero_slides')
+        .update(updateData)
+        .eq('id', id)
+        .select()
+        .single();
+      slide = retry.data;
+      error = retry.error;
+    }
+
     if (error) throw error;
-    return NextResponse.json(slide);
+    return NextResponse.json({
+      ...slide,
+      title_color: sanitizeCssColor(
+        (slide as any)?.title_color || (slide as any)?.cta_style,
+        DEFAULT_HERO_TITLE_COLOR
+      ),
+    });
   } catch (error) {
     console.error('Hero slide update error:', error);
     return NextResponse.json({ error: 'Failed to update hero slide' }, { status: 500 });

@@ -8,6 +8,10 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
 import { focalToObjectPosition } from '@/lib/image-focal';
+import {
+  DEFAULT_HERO_TITLE_COLOR,
+  sanitizeCssColor,
+} from '@/lib/hero-title-color';
 
 interface HeroSlide {
   id: string;
@@ -22,6 +26,8 @@ interface HeroSlide {
   image_focal_y?: number | null;
   cta_text?: string | null;
   cta_link?: string | null;
+  cta_style?: string | null;
+  title_color?: string | null;
   slide_order?: number | null;
   is_active?: boolean | null;
 }
@@ -34,18 +40,27 @@ interface HeroSlideshowProps {
   interval?: number;
 }
 
+function resolveTitleColor(slide?: HeroSlide | null) {
+  return sanitizeCssColor(
+    slide?.title_color || slide?.cta_style,
+    DEFAULT_HERO_TITLE_COLOR
+  );
+}
+
 function HeroContent({
   headline,
   tagline,
   ctaText,
   ctaLink,
   brandName,
+  titleColor,
 }: {
   headline: string;
   tagline: string;
   ctaText: string;
   ctaLink: string;
   brandName: string;
+  titleColor: string;
 }) {
   return (
     <div className="max-w-2xl space-y-6">
@@ -58,7 +73,10 @@ function HeroContent({
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/70">
           {brandName}
         </p>
-        <h1 className="font-accent text-4xl font-medium tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[3.5rem] lg:leading-[1.1]">
+        <h1
+          className="font-accent text-4xl font-medium tracking-tight sm:text-5xl md:text-6xl lg:text-[3.5rem] lg:leading-[1.1]"
+          style={{ color: titleColor }}
+        >
           {headline}
         </h1>
       </motion.div>
@@ -143,6 +161,7 @@ export function HeroSlideshow({
               ctaText="Explore Tours"
               ctaLink="/tours"
               brandName={brand.name}
+              titleColor={DEFAULT_HERO_TITLE_COLOR}
             />
           </div>
         </div>
@@ -192,6 +211,7 @@ export function HeroSlideshow({
                 ctaText={currentSlide.cta_text || 'Explore Tours'}
                 ctaLink={currentSlide.cta_link || '/tours'}
                 brandName={brand.name}
+                titleColor={resolveTitleColor(currentSlide)}
               />
             </motion.div>
           </AnimatePresence>
