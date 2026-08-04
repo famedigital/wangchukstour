@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Navigation } from '@/components/public/Navigation';
 import { Footer } from '@/components/public/Footer';
-import { TeamMemberAvatar } from '@/components/public/TeamMemberAvatar';
+import { TeamMembers } from '@/components/public/TeamMembers';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getAboutPageContent } from '@/lib/content/get-about';
@@ -225,40 +225,7 @@ export default async function AboutPage() {
                 <h2 className="font-accent mb-3 text-2xl font-medium md:text-3xl">Our team</h2>
                 <p className="text-muted-foreground">The people behind your journey</p>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-                {team.map((member, index) => (
-                  <Card key={`${member.name}-${index}`} className="border-border shadow-none">
-                    <CardContent className="p-4 text-center sm:p-6">
-                      <div className="relative mx-auto mb-3 size-20 overflow-hidden rounded-full bg-muted sm:mb-4 sm:size-28">
-                        {member.image ? (
-                          <TeamMemberAvatar
-                            src={member.image}
-                            alt={member.name}
-                            className="size-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex size-full items-center justify-center">
-                            <Users className="size-8 text-muted-foreground sm:size-12" />
-                          </div>
-                        )}
-                      </div>
-                      <h3 className="font-heading mb-1 text-sm font-semibold sm:text-lg">
-                        {member.name}
-                      </h3>
-                      {member.role && (
-                        <p className="mb-2 text-xs font-medium text-primary sm:text-sm">
-                          {member.role}
-                        </p>
-                      )}
-                      {member.bio && (
-                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                          {member.bio}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+              <TeamMembers members={team} />
             </div>
           </section>
         )}
