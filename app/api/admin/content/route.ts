@@ -184,6 +184,10 @@ export async function POST(request: NextRequest) {
     } else if (pageType === 'home') {
       revalidatePath('/');
       revalidatePath('/', 'layout');
+    } else if (pageType === 'privacy') {
+      revalidatePath('/privacy');
+    } else if (pageType === 'terms') {
+      revalidatePath('/terms');
     }
 
     return NextResponse.json({
@@ -251,6 +255,18 @@ function getDefaultContent(pageType: string) {
       contactInfo: { email: '', phone: '', address: '' },
       officeHours: { weekdays: '', weekends: '' },
       socialMedia: {}
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      lastUpdated: '',
+      sections: [],
+      cta: { title: '', subtitle: '' },
+    },
+    terms: {
+      title: 'Terms & Conditions',
+      lastUpdated: '',
+      sections: [],
+      cta: { title: '', subtitle: '' },
     },
     faq: {
       hero: { title: 'Frequently Asked Questions', subtitle: 'Find answers' },

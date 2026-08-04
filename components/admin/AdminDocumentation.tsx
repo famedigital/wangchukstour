@@ -169,6 +169,25 @@ const cmsGuides = [
     ],
   },
   {
+    title: 'Privacy Policy',
+    href: '/admin/settings/privacy',
+    icon: FileText,
+    steps: [
+      'Edit page title, last-updated date, and each section heading/body.',
+      'Start a line with - for bullet points. Type {company} to insert the brand name.',
+      'Save, then open /privacy on the public site to verify.',
+    ],
+  },
+  {
+    title: 'Terms & Conditions',
+    href: '/admin/settings/terms',
+    icon: FileText,
+    steps: [
+      'Edit booking, cancellation, and other legal sections the same way as Privacy.',
+      'Save, then open /terms on the public site to verify.',
+    ],
+  },
+  {
     title: 'Contact & general',
     href: '/admin/settings/general',
     icon: Settings,
