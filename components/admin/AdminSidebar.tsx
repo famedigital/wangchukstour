@@ -102,6 +102,8 @@ const navigationSections: { title: string; items: NavItem[] }[] = [
         children: [
           { id: 'general', label: 'Contact & general', icon: Settings, href: '/admin/settings/general' },
           { id: 'site', label: 'About page', icon: Home, href: '/admin/settings/site' },
+          { id: 'privacy', label: 'Privacy Policy', icon: FileText, href: '/admin/settings/privacy' },
+          { id: 'terms', label: 'Terms & Conditions', icon: FileText, href: '/admin/settings/terms' },
           { id: 'navigation', label: 'SEO', icon: Search, href: '/admin/settings/navigation' },
           { id: 'payments', label: 'FAQ', icon: HelpCircle, href: '/admin/settings/payments' },
           { id: 'users', label: 'Admin users', icon: Shield, href: '/admin/settings/users' },

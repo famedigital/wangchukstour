@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { mergeAboutContent } from '@/lib/content/about';
 import { CONTACT_DEFAULTS, mergeContactContent } from '@/lib/content/contact';
+import {
+  mergeLegalContent,
+  PRIVACY_DEFAULTS,
+  TERMS_DEFAULTS,
+} from '@/lib/content/legal';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,6 +86,12 @@ function normalizePublicContent(pageType: string, raw: unknown) {
   if (pageType === 'contact') {
     return mergeContactContent(raw);
   }
+  if (pageType === 'privacy') {
+    return mergeLegalContent(raw, PRIVACY_DEFAULTS);
+  }
+  if (pageType === 'terms') {
+    return mergeLegalContent(raw, TERMS_DEFAULTS);
+  }
   return raw || getDefaultContent(pageType);
 }
 
@@ -103,6 +114,8 @@ function getDefaultContent(pageType: string) {
         requiredFields: ['name', 'email', 'message'],
       },
     },
+    privacy: mergeLegalContent(null, PRIVACY_DEFAULTS),
+    terms: mergeLegalContent(null, TERMS_DEFAULTS),
     faq: {
       hero: {
         title: 'Frequently Asked Questions',
