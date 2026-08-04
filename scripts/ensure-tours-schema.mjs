@@ -50,6 +50,8 @@ const REQUIRED_COLUMNS = [
   'description',
   'long_description',
   'hero_image_url',
+  'hero_image_focal_x',
+  'hero_image_focal_y',
   'thumbnail_url',
   'gallery_urls',
   'category',
@@ -85,8 +87,9 @@ async function main() {
   if (error) {
     console.error('\nSchema check FAILED:');
     console.error(error.message);
-    console.error('\nApply this migration in Supabase → SQL Editor:');
-    console.error('  migrations/20260719_ensure_tours_schema.sql\n');
+    console.error('\nApply these migrations in Supabase → SQL Editor if needed:');
+    console.error('  migrations/20260719_ensure_tours_schema.sql');
+    console.error('  migrations/20260728_image_focal_points.sql\n');
     process.exit(1);
   }
 

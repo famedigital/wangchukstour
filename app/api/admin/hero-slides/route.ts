@@ -52,6 +52,14 @@ export async function POST(request: NextRequest) {
       image_public_id: body.image_public_id,
       mobile_image_url: body.mobile_image_url || null,
       mobile_image_public_id: body.mobile_image_public_id || null,
+      image_focal_x:
+        body.image_focal_x !== undefined && body.image_focal_x !== null
+          ? Number(body.image_focal_x)
+          : 50,
+      image_focal_y:
+        body.image_focal_y !== undefined && body.image_focal_y !== null
+          ? Number(body.image_focal_y)
+          : 50,
       cta_text: body.cta_text || null,
       cta_link: body.cta_link || null,
       slide_order: body.slide_order ?? nextOrder,

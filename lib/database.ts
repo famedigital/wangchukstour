@@ -11,6 +11,8 @@ export interface Tour {
   long_description?: string | null;
   hero_image_public_id?: string | null;
   hero_image_url?: string | null;
+  hero_image_focal_x?: number | null;
+  hero_image_focal_y?: number | null;
   thumbnail_public_id?: string | null;
   thumbnail_url?: string | null;
   gallery_public_ids?: string[] | null;
@@ -90,17 +92,21 @@ export interface BlogPost {
 
 export interface HeroSlide {
   id: string;
-  title: string;
-  subtitle: string;
-  description: string;
+  title?: string | null;
+  subtitle?: string | null;
+  description?: string | null;
   image_public_id: string;
   image_url: string;
   mobile_image_public_id?: string | null;
   mobile_image_url?: string | null;
+  image_focal_x?: number | null;
+  image_focal_y?: number | null;
   cta_text?: string | null;
   cta_link?: string | null;
-  slide_order: number;
-  is_active: boolean;
+  slide_order?: number | null;
+  is_active?: boolean | null;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface Testimonial {

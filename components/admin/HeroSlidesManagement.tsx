@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormField, FormTextarea } from '@/components/ui/form-field';
 import { MediaPickerModal } from '@/components/admin/MediaPickerModal';
+import { ImageFocalPicker } from '@/components/admin/ImageFocalPicker';
+import { clampFocal } from '@/lib/image-focal';
 
 interface HeroSlide {
   id: string;
@@ -20,6 +22,8 @@ interface HeroSlide {
   image_public_id: string;
   mobile_image_url?: string;
   mobile_image_public_id?: string;
+  image_focal_x?: number | null;
+  image_focal_y?: number | null;
   cta_text?: string;
   cta_link?: string;
   slide_order: number;
@@ -149,6 +153,9 @@ export function HeroSlidesManagement() {
                     src={slide.image_url}
                     alt={slide.title || 'Hero slide'}
                     className="w-full h-full object-cover"
+                    style={{
+                      objectPosition: `${clampFocal(slide.image_focal_x)}% ${clampFocal(slide.image_focal_y)}%`,
+                    }}
                   />
                   <div className="absolute top-2 right-2 flex gap-2">
                     <Badge variant={slide.is_active ? 'default' : 'secondary'}>
@@ -260,6 +267,8 @@ function HeroSlideForm({
     image_public_id: slide?.image_public_id || '',
     mobile_image_url: slide?.mobile_image_url || '',
     mobile_image_public_id: slide?.mobile_image_public_id || '',
+    image_focal_x: clampFocal(slide?.image_focal_x),
+    image_focal_y: clampFocal(slide?.image_focal_y),
     cta_text: slide?.cta_text || '',
     cta_link: slide?.cta_link || '',
     slide_order: slide?.slide_order || 0,
@@ -357,7 +366,10 @@ function HeroSlideForm({
           <img
             src={formData.image_url}
             alt="Preview"
-            className="mx-auto max-h-40 rounded-lg object-cover object-top"
+            className="mx-auto max-h-40 rounded-lg object-cover"
+            style={{
+              objectPosition: `${formData.image_focal_x}% ${formData.image_focal_y}%`,
+            }}
           />
         ) : (
           <ImageIcon className="h-12 w-12 text-muted-foreground mx-auto" />
@@ -373,6 +385,21 @@ function HeroSlideForm({
           {formData.image_url ? 'Change Image' : 'Choose Image'}
         </Button>
       </div>
+
+      {formData.image_url && (
+        <ImageFocalPicker
+          imageUrl={formData.image_url}
+          aspect="hero"
+          value={{ x: formData.image_focal_x, y: formData.image_focal_y }}
+          onChange={(focal) => {
+            setFormData((prev) => ({
+              ...prev,
+              image_focal_x: focal.x,
+              image_focal_y: focal.y,
+            }));
+          }}
+        />
+      )}
 
       <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 justify-end pt-4 sticky bottom-0 bg-card">
         <Button
@@ -395,8 +422,13 @@ function HeroSlideForm({
         onSelect={(media) => {
           const item = Array.isArray(media) ? media[0] : media;
           if (item) {
-            handleChange('image_url', item.secure_url || item.url);
-            handleChange('image_public_id', item.public_id);
+            setFormData((prev) => ({
+              ...prev,
+              image_url: item.secure_url || item.url,
+              image_public_id: item.public_id,
+              image_focal_x: 50,
+              image_focal_y: 50,
+            }));
           }
           setShowMediaPicker(false);
         }}

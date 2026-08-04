@@ -22,6 +22,8 @@ const TOUR_FIELDS = [
   'max_group_size',
   'min_group_size',
   'hero_image_url',
+  'hero_image_focal_x',
+  'hero_image_focal_y',
   'thumbnail_url',
   'gallery_urls',
   'highlights',

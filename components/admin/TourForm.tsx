@@ -9,9 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { FormField } from '@/components/ui/form-field';
 import { MediaPickerModal } from '@/components/admin/MediaPickerModal';
+import { ImageFocalPicker } from '@/components/admin/ImageFocalPicker';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { clampFocal } from '@/lib/image-focal';
 import {
   TOUR_LOCATIONS,
   MEAL_OPTIONS,
@@ -156,6 +158,8 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
     max_group_size: tour?.max_group_size || 12,
     min_group_size: tour?.min_group_size || 2,
     hero_image_url: tour?.hero_image_url || '',
+    hero_image_focal_x: clampFocal(tour?.hero_image_focal_x),
+    hero_image_focal_y: clampFocal(tour?.hero_image_focal_y),
     thumbnail_url: tour?.thumbnail_url || '',
     gallery_urls: tour?.gallery_urls || [],
     highlights: Array.isArray(tour?.highlights) ? tour.highlights : [],
@@ -327,8 +331,12 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
     } else {
       const url = urls[0];
       const next: Record<string, unknown> = { [field]: url };
-      if (field === 'hero_image_url' && !formData.thumbnail_url) {
-        next.thumbnail_url = url;
+      if (field === 'hero_image_url') {
+        next.hero_image_focal_x = 50;
+        next.hero_image_focal_y = 50;
+        if (!formData.thumbnail_url) {
+          next.thumbnail_url = url;
+        }
       }
       setFormData({ ...formData, ...next });
       setValidationErrors({ ...validationErrors, [field]: '' });
@@ -735,6 +743,9 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
                             src={formData.hero_image_url}
                             alt="Hero preview"
                             className="h-full w-full object-cover"
+                            style={{
+                              objectPosition: `${formData.hero_image_focal_x}% ${formData.hero_image_focal_y}%`,
+                            }}
                             onError={(e) => {
                               (e.target as HTMLImageElement).style.display = 'none';
                             }}
@@ -754,6 +765,31 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
                       </div>
                       {validationErrors.hero_image_url && (
                         <p className="mt-2 text-sm text-red-600">{validationErrors.hero_image_url}</p>
+                      )}
+                      {formData.hero_image_url && (
+                        <div className="mt-4">
+                          <ImageFocalPicker
+                            imageUrl={formData.hero_image_url}
+                            aspect="card"
+                            label="Tour card & hero visible area"
+                            value={{
+                              x: formData.hero_image_focal_x,
+                              y: formData.hero_image_focal_y,
+                            }}
+                            onChange={(focal) => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                hero_image_focal_x: focal.x,
+                                hero_image_focal_y: focal.y,
+                              }));
+                              setValidationErrors((prev) => ({
+                                ...prev,
+                                hero_image_focal_x: '',
+                                hero_image_focal_y: '',
+                              }));
+                            }}
+                          />
+                        </div>
                       )}
                     </div>
 
