@@ -247,6 +247,7 @@ function getDefaultContent(pageType: string) {
       featured: {
         eyebrow: 'Curated experiences',
         title: 'Featured journeys',
+        titleColor: '#9f1239',
         subtitle: 'Our most loved experiences, crafted with care and attention to every detail.',
       },
     },
