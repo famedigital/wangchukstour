@@ -1,26 +1,28 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType, type SVGProps } from 'react';
 import Link from 'next/link';
-import { Camera, MessageCircle } from 'lucide-react';
 import { mergeContactContent } from '@/lib/content/contact';
+import { FacebookIcon, InstagramIcon } from '@/components/icons/social';
+
+type SocialIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 type SocialLink = {
   name: string;
   href: string;
-  icon: typeof MessageCircle;
+  icon: SocialIcon;
 };
 
 const DEFAULTS: SocialLink[] = [
   {
     name: 'Facebook',
     href: 'https://facebook.com/wangchuktours',
-    icon: MessageCircle,
+    icon: FacebookIcon,
   },
   {
     name: 'Instagram',
     href: 'https://instagram.com/wangchuktours',
-    icon: Camera,
+    icon: InstagramIcon,
   },
 ];
 
@@ -32,7 +34,7 @@ function normalizeUrl(url?: string | null): string | null {
 }
 
 /**
- * Facebook + Instagram only (YouTube removed).
+ * Facebook + Instagram with official-style brand glyphs.
  * Sources: Contact Settings CMS, then SEO / site_settings via /api/social.
  */
 export function FooterSocial() {
@@ -53,7 +55,6 @@ export function FooterSocial() {
         const merged = mergeContactContent(contactJson?.content);
         const social = merged.socialMedia || {};
 
-        // Prefer Contact Settings; fall back to SEO / site_settings
         const facebook =
           normalizeUrl(social.facebook) || normalizeUrl(seoJson?.facebook);
         const instagram =
@@ -63,10 +64,10 @@ export function FooterSocial() {
 
         const next: SocialLink[] = [];
         if (facebook) {
-          next.push({ name: 'Facebook', href: facebook, icon: MessageCircle });
+          next.push({ name: 'Facebook', href: facebook, icon: FacebookIcon });
         }
         if (instagram) {
-          next.push({ name: 'Instagram', href: instagram, icon: Camera });
+          next.push({ name: 'Instagram', href: instagram, icon: InstagramIcon });
         }
         setLinks(next.length > 0 ? next : DEFAULTS);
       } catch {
@@ -92,9 +93,10 @@ export function FooterSocial() {
             href={social.href}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={social.name}
             className="inline-flex items-center gap-2 rounded-full border border-secondary-foreground/15 px-4 py-2 text-sm text-secondary-foreground/85 transition-colors hover:border-accent/40 hover:text-accent"
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="size-4 shrink-0" />
             <span className="font-medium">{social.name}</span>
           </Link>
         );
