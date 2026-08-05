@@ -23,7 +23,7 @@ export function LegalPageView({
     <div className="flex min-h-screen flex-col bg-white">
       <Navigation forceSolid />
 
-      <main className="flex-1 pt-16 xl:pt-[4.5rem]">
+      <main className="flex-1 pt-12">
         <section className="relative border-b border-border bg-gradient-to-br from-gray-50 to-gray-100 py-16 md:py-20">
           <div className="container mx-auto px-6 md:px-12 lg:px-16">
             <div className="mx-auto max-w-4xl text-center">

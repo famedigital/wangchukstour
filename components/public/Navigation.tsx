@@ -52,7 +52,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
 
   const desktopLink = (active?: boolean) =>
     cn(
-      'rounded-md px-4 py-2 text-sm font-medium transition-colors',
+      'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
       navSolid
         ? active
           ? 'text-primary'
@@ -66,18 +66,22 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
     <>
       <nav
         className={cn(
-          'fixed top-0 right-0 left-0 z-50 hidden transition-[background-color,box-shadow,backdrop-filter,border-color] duration-300 lg:block',
+          'fixed top-0 right-0 left-0 z-50 hidden overflow-visible transition-[background-color,box-shadow,backdrop-filter,border-color] duration-300 lg:block',
           navSolid
             ? 'border-b border-border/50 bg-background/80 shadow-sm backdrop-blur-xl'
             : 'border-b border-transparent bg-transparent'
         )}
       >
-        <div className="container flex h-16 items-center justify-between xl:h-[4.5rem]">
-          <Link href="/" className="group flex items-center gap-3">
+        <div className="container flex h-12 items-center justify-between">
+          <Link
+            href="/"
+            className="group relative z-[60] -mb-5 flex items-end self-end"
+            aria-label="Home"
+          >
             <BrandLogo
-              height={48}
+              height={80}
               priority
-              className="h-11 transition-opacity duration-300 group-hover:opacity-90 xl:h-12"
+              className="h-[4.25rem] w-auto drop-shadow-md transition-opacity duration-300 group-hover:opacity-90 xl:h-20"
             />
           </Link>
 
@@ -143,7 +147,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
               title="Login"
               className={cn(
                 desktopLink(pathname?.startsWith('/admin')),
-                'ml-2 inline-flex size-9 items-center justify-center p-0'
+                'ml-2 inline-flex size-8 items-center justify-center p-0'
               )}
             >
               <LogIn className="size-4" />

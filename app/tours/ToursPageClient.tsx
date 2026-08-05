@@ -75,7 +75,7 @@ export function ToursPageClient({ tours }: { tours: any[] }) {
     <div className="flex min-h-screen flex-col bg-background">
       <Navigation forceSolid />
 
-      <main className="flex-1 pt-16 xl:pt-[4.5rem]">
+      <main className="flex-1 pt-12">
         <section className="border-b border-border bg-muted/30 pt-16 pb-16 md:pt-20 md:pb-20">
           <div className="container">
             <ScrollReveal>

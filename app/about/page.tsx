@@ -73,7 +73,7 @@ export default async function AboutPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <Navigation forceSolid />
 
-      <main className="safe-bottom-padding flex-1 pt-16 pb-4 xl:pt-[4.5rem] lg:pb-0">
+      <main className="safe-bottom-padding flex-1 pt-12 pb-4 lg:pb-0">
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div className="absolute inset-0">

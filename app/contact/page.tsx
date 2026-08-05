@@ -64,7 +64,7 @@ export default async function ContactPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <Navigation forceSolid />
 
-      <main className="safe-bottom-padding flex-1 pt-16 pb-4 xl:pt-[4.5rem] lg:pb-0">
+      <main className="safe-bottom-padding flex-1 pt-12 pb-4 lg:pb-0">
         <section className="border-b border-border bg-muted/30">
           <div className="container py-10 md:py-14">
             <p className="mb-2 text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase">
