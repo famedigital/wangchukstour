@@ -23,7 +23,9 @@ export const DEFAULT_LOGO_OFFSET_X = 0
 export const DEFAULT_LOGO_OFFSET_Y = 20
 
 export const DEFAULT_LOGO_GLOW_COLOR = '#fff6e0'
+export const DEFAULT_LOGO_GLOW_COLOR_END = '#c4a35a'
 export const DEFAULT_LOGO_GLOW_INTENSITY = 65
+export const DEFAULT_LOGO_GLOW_GRADIENT_SPREAD = 55
 
 export type BrandLogoGlowShape = 'circle' | 'oval'
 
@@ -41,8 +43,12 @@ export type BrandLogoSettings = {
   /** Soft LED / halo behind the logo (nav only; independent of nav bar style). */
   glowEnabled: boolean
   glowShape: BrandLogoGlowShape
-  /** LED / halo color (hex). */
+  /** Gradient center / core color (hex). */
   glowColor: string
+  /** Gradient outer / edge color (hex). */
+  glowColorEnd: string
+  /** How wide the gradient softens outward (0–100). */
+  glowGradientSpread: number
   /** Glow strength 0–100. */
   glowIntensity: number
 }
@@ -56,6 +62,8 @@ export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   glowEnabled: true,
   glowShape: 'oval',
   glowColor: DEFAULT_LOGO_GLOW_COLOR,
+  glowColorEnd: DEFAULT_LOGO_GLOW_COLOR_END,
+  glowGradientSpread: DEFAULT_LOGO_GLOW_GRADIENT_SPREAD,
   glowIntensity: DEFAULT_LOGO_GLOW_INTENSITY,
 }
 
@@ -108,6 +116,17 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
     glowEnabled,
     glowShape: asGlowShape(obj.glowShape ?? obj.shape),
     glowColor: asHexColor(obj.glowColor ?? obj.ledColor, DEFAULT_LOGO_GLOW_COLOR),
+    glowColorEnd: asHexColor(
+      obj.glowColorEnd ?? obj.glowGradientEnd ?? obj.ledColorEnd,
+      DEFAULT_LOGO_GLOW_COLOR_END
+    ),
+    glowGradientSpread: Math.max(
+      0,
+      Math.min(
+        100,
+        asNumber(obj.glowGradientSpread ?? obj.gradientSpread, DEFAULT_LOGO_GLOW_GRADIENT_SPREAD)
+      )
+    ),
     glowIntensity: Math.max(
       0,
       Math.min(100, asNumber(obj.glowIntensity ?? obj.ledIntensity, DEFAULT_LOGO_GLOW_INTENSITY))
@@ -138,26 +157,49 @@ export function hexToRgba(hex: string, alpha: number): string {
  * Independent of nav solid/transparent styling.
  */
 export function brandLogoGlowStyle(
-  settings: Pick<BrandLogoSettings, 'glowEnabled' | 'glowShape' | 'glowColor' | 'glowIntensity' | 'height'>
+  settings: Pick<
+    BrandLogoSettings,
+    | 'glowEnabled'
+    | 'glowShape'
+    | 'glowColor'
+    | 'glowColorEnd'
+    | 'glowGradientSpread'
+    | 'glowIntensity'
+    | 'height'
+  >
 ): CSSProperties | null {
   if (!settings.glowEnabled || settings.glowIntensity <= 0) return null
 
   const t = settings.glowIntensity / 100
+  const spread = Math.max(0, Math.min(100, settings.glowGradientSpread ?? DEFAULT_LOGO_GLOW_GRADIENT_SPREAD)) / 100
   const h = settings.height
   const isCircle = settings.glowShape === 'circle'
   const size = isCircle ? h * 1.35 : h * 1.15
   const width = isCircle ? size : size * BRAND_LOGO_ASPECT * 1.05
-  const color = settings.glowColor || DEFAULT_LOGO_GLOW_COLOR
+  const center = settings.glowColor || DEFAULT_LOGO_GLOW_COLOR
+  const edge = settings.glowColorEnd || DEFAULT_LOGO_GLOW_COLOR_END
+
+  // Tighter spread = denser core; wider = softer fade to the edge color then transparent
+  const midStop = Math.round(18 + 28 * (1 - spread))
+  const edgeStop = Math.round(40 + 35 * spread)
+  const fadeStop = Math.round(Math.min(96, edgeStop + 18 + 20 * spread))
 
   return {
     width,
     height: size,
     borderRadius: '50%',
-    background: `radial-gradient(ellipse at center, ${hexToRgba(color, 0.95 * t)} 0%, ${hexToRgba(color, 0.45 * t)} 42%, ${hexToRgba(color, 0)} 72%)`,
+    background: [
+      `radial-gradient(ellipse at center,`,
+      `${hexToRgba(center, 0.98 * t)} 0%,`,
+      `${hexToRgba(center, 0.72 * t)} ${midStop}%,`,
+      `${hexToRgba(edge, 0.55 * t)} ${edgeStop}%,`,
+      `${hexToRgba(edge, 0)} ${fadeStop}%`,
+      `)`,
+    ].join(' '),
     boxShadow: [
-      `0 0 ${8 + 16 * t}px ${hexToRgba(color, 0.85 * t)}`,
-      `0 0 ${18 + 36 * t}px ${hexToRgba(color, 0.55 * t)}`,
-      `0 0 ${32 + 56 * t}px ${hexToRgba(color, 0.28 * t)}`,
+      `0 0 ${8 + 16 * t}px ${hexToRgba(center, 0.8 * t)}`,
+      `0 0 ${18 + 36 * t}px ${hexToRgba(edge, 0.5 * t)}`,
+      `0 0 ${32 + 56 * t}px ${hexToRgba(edge, 0.25 * t)}`,
     ].join(', '),
     filter: `blur(${1 + 2.5 * t}px)`,
   }

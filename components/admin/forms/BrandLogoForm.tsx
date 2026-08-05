@@ -282,9 +282,9 @@ export function BrandLogoForm() {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="logo-glow-color">LED color</Label>
+                <Label htmlFor="logo-glow-color">Gradient center</Label>
                 <div className="flex items-center gap-2">
                   <input
                     id="logo-glow-color"
@@ -300,17 +300,57 @@ export function BrandLogoForm() {
                     placeholder="#fff6e0"
                   />
                 </div>
+                <p className="text-xs text-muted-foreground">Bright core behind the logo</p>
               </div>
-              <SliderField
-                id="logo-glow-intensity"
-                label="Intensity"
-                value={settings.glowIntensity}
-                min={0}
-                max={100}
-                formatValue={(n) => `${n}%`}
-                onChange={(glowIntensity) => setSettings((s) => ({ ...s, glowIntensity }))}
-              />
+              <div className="space-y-1.5">
+                <Label htmlFor="logo-glow-color-end">Gradient edge</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="logo-glow-color-end"
+                    type="color"
+                    value={settings.glowColorEnd.slice(0, 7)}
+                    onChange={(e) => setSettings((s) => ({ ...s, glowColorEnd: e.target.value }))}
+                    className="h-10 w-14 cursor-pointer rounded border bg-transparent p-1"
+                  />
+                  <Input
+                    value={settings.glowColorEnd}
+                    onChange={(e) => setSettings((s) => ({ ...s, glowColorEnd: e.target.value }))}
+                    className="max-w-[9rem] font-mono text-sm"
+                    placeholder="#c4a35a"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">Outer ring that fades out</p>
+              </div>
             </div>
+
+            <div
+              className="h-3 w-full rounded-full border"
+              style={{
+                background: `radial-gradient(ellipse at center, ${settings.glowColor} 0%, ${settings.glowColorEnd} 55%, transparent 80%)`,
+              }}
+              aria-hidden
+            />
+
+            <SliderField
+              id="logo-glow-gradient-spread"
+              label="Gradient spread"
+              value={settings.glowGradientSpread}
+              min={0}
+              max={100}
+              hint="Tighter core ← → Softer fade"
+              formatValue={(n) => `${n}%`}
+              onChange={(glowGradientSpread) => setSettings((s) => ({ ...s, glowGradientSpread }))}
+            />
+
+            <SliderField
+              id="logo-glow-intensity"
+              label="Intensity"
+              value={settings.glowIntensity}
+              min={0}
+              max={100}
+              formatValue={(n) => `${n}%`}
+              onChange={(glowIntensity) => setSettings((s) => ({ ...s, glowIntensity }))}
+            />
           </div>
         </Card>
 

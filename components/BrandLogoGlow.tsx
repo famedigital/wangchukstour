@@ -10,7 +10,13 @@ import {
 type BrandLogoGlowProps = {
   settings: Pick<
     BrandLogoSettings,
-    'glowEnabled' | 'glowShape' | 'glowColor' | 'glowIntensity' | 'height'
+    | 'glowEnabled'
+    | 'glowShape'
+    | 'glowColor'
+    | 'glowColorEnd'
+    | 'glowGradientSpread'
+    | 'glowIntensity'
+    | 'height'
   >;
   className?: string;
   style?: CSSProperties;
