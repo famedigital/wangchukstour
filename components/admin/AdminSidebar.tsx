@@ -103,6 +103,7 @@ const navigationSections: { title: string; items: NavItem[] }[] = [
         icon: Settings,
         children: [
           { id: 'general', label: 'Contact & general', icon: Settings, href: '/admin/settings/general' },
+          { id: 'logo', label: 'Logo & position', icon: Image, href: '/admin/settings/logo' },
           { id: 'site', label: 'About page', icon: Home, href: '/admin/settings/site' },
           { id: 'privacy', label: 'Privacy Policy', icon: FileText, href: '/admin/settings/privacy' },
           { id: 'terms', label: 'Terms & Conditions', icon: FileText, href: '/admin/settings/terms' },

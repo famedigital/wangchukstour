@@ -8,6 +8,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useWhatsAppHref } from '@/hooks/use-whatsapp-link';
 import { BrandLogo } from '@/components/BrandLogo';
+import { useCompanyBrand } from '@/hooks/use-company-brand';
 
 const baseNavLinks = [
   { name: 'Home', href: '/', icon: Home },
@@ -21,6 +22,10 @@ type TourCategory = { name: string; slug: string };
 export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
   const pathname = usePathname();
   const whatsappHref = useWhatsAppHref();
+  const brand = useCompanyBrand();
+  const logoHeight = brand.logo.height;
+  const logoOffsetX = brand.logo.offsetX;
+  const logoOffsetY = brand.logo.offsetY;
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [tourCategories, setTourCategories] = useState<TourCategory[]>([]);
@@ -75,13 +80,17 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
         <div className="container flex h-12 items-center justify-between">
           <Link
             href="/"
-            className="group relative z-[60] -mb-5 flex items-end self-end"
+            className="group relative z-[60] flex items-end self-end"
             aria-label="Home"
+            style={{
+              transform: `translate(${logoOffsetX}px, ${logoOffsetY}px)`,
+            }}
           >
             <BrandLogo
-              height={80}
+              height={logoHeight}
               priority
-              className="h-[4.25rem] w-auto drop-shadow-md transition-opacity duration-300 group-hover:opacity-90 xl:h-20"
+              className="w-auto drop-shadow-md transition-opacity duration-300 group-hover:opacity-90"
+              style={{ height: logoHeight }}
             />
           </Link>
 

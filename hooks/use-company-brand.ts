@@ -6,20 +6,27 @@ import {
   DEFAULT_COMPANY_TAGLINE,
   normalizeCompanyName,
 } from '@/lib/brand-defaults';
+import {
+  DEFAULT_BRAND_LOGO_SETTINGS,
+  normalizeBrandLogoSettings,
+  type BrandLogoSettings,
+} from '@/lib/brand-logo';
 
 type BrandInfo = {
   name: string;
   tagline: string;
+  logo: BrandLogoSettings;
 };
 
 /**
- * Client hook — company name from Admin → SEO → Company name (CRM).
- * Starts with the canonical default so legacy CRM values don't flash wrong.
+ * Client hook — company name + logo from CRM (Admin → Logo / SEO).
+ * Starts with canonical defaults so legacy CRM values don't flash wrong.
  */
 export function useCompanyBrand(): BrandInfo {
   const [brand, setBrand] = useState<BrandInfo>({
     name: DEFAULT_COMPANY_NAME,
     tagline: DEFAULT_COMPANY_TAGLINE,
+    logo: { ...DEFAULT_BRAND_LOGO_SETTINGS },
   });
 
   useEffect(() => {
@@ -32,6 +39,7 @@ export function useCompanyBrand(): BrandInfo {
           name: normalizeCompanyName(data.name),
           tagline:
             String(data.tagline || DEFAULT_COMPANY_TAGLINE).trim() || DEFAULT_COMPANY_TAGLINE,
+          logo: normalizeBrandLogoSettings(data.logo),
         });
       })
       .catch(() => {
