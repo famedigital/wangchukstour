@@ -229,11 +229,11 @@ export function BrandLogoForm() {
             />
             <SliderField
               id="logo-offset-y"
-              label="Vertical position"
+              label="Vertical position (up / down)"
               value={settings.offsetY}
               min={-80}
               max={120}
-              hint="Up ← → Down (overhang)"
+              hint="↑ Up (negative) · Down / overhang (positive) ↓"
               formatValue={(n) => `${n}px`}
               onChange={(offsetY) => setSettings((s) => ({ ...s, offsetY }))}
             />
@@ -333,21 +333,21 @@ export function BrandLogoForm() {
 
             <SliderField
               id="logo-glow-offset-x"
-              label="Glow horizontal position"
+              label="Glow left / right"
               value={settings.glowOffsetX}
               min={-80}
               max={80}
-              hint="Nudge LED left ← → right (relative to logo)"
+              hint="← Left · Right →"
               formatValue={(n) => `${n}px`}
               onChange={(glowOffsetX) => setSettings((s) => ({ ...s, glowOffsetX }))}
             />
             <SliderField
               id="logo-glow-offset-y"
-              label="Glow vertical position"
+              label="Glow up / down"
               value={settings.glowOffsetY}
               min={-80}
               max={80}
-              hint="Nudge LED up ← → down (relative to logo)"
+              hint="↑ Up (negative) · Down (positive) ↓"
               formatValue={(n) => `${n}px`}
               onChange={(glowOffsetY) => setSettings((s) => ({ ...s, glowOffsetY }))}
             />
