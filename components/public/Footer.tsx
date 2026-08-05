@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Separator } from '@/components/ui/separator';
 import { MapPin } from 'lucide-react';
@@ -8,18 +9,20 @@ import { FooterSocial } from '@/components/public/FooterSocial';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
 import { BrandLogo } from '@/components/BrandLogo';
 
+type FooterLink = { name: string; href: string };
+type TourCategory = { name: string; slug: string };
+
+const DEFAULT_TOUR_CATEGORIES: TourCategory[] = [
+  { name: 'International Tour', slug: 'international' },
+  { name: 'Regional Tour', slug: 'regional' },
+];
+
 const footerLinks = {
   explore: [
     { name: 'Tours', href: '/tours' },
     { name: 'About Us', href: '/about' },
     { name: 'Blog', href: '/blog' },
     { name: 'Contact', href: '/contact' },
-  ],
-  tours: [
-    { name: 'Cultural Tours', href: '/tours?category=cultural' },
-    { name: 'Trekking', href: '/tours?category=trekking' },
-    { name: 'Festival Tours', href: '/tours?category=festival' },
-    { name: 'Custom Tours', href: '/tours?category=custom' },
   ],
   company: [
     { name: 'About Us', href: '/about' },
@@ -37,6 +40,42 @@ const footerLinks = {
 
 export function Footer() {
   const brand = useCompanyBrand();
+  const [tourLinks, setTourLinks] = useState<FooterLink[]>(
+    DEFAULT_TOUR_CATEGORIES.map((c) => ({
+      name: c.name,
+      href: `/tours?category=${c.slug}`,
+    }))
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/tour-categories')
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        const categories = (data.categories || []) as TourCategory[];
+        if (!categories.length) return;
+        setTourLinks(
+          categories.map((c) => ({
+            name: c.name,
+            href: `/tours?category=${c.slug}`,
+          }))
+        );
+      })
+      .catch(() => {
+        /* keep defaults */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const columns: [string, FooterLink[]][] = [
+    ['Explore', footerLinks.explore],
+    ['Tours', tourLinks],
+    ['Company', footerLinks.company],
+    ['Support', footerLinks.support],
+  ];
 
   return (
     <footer className="border-t border-border/20 bg-secondary text-secondary-foreground">
@@ -60,14 +99,7 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-            {(
-              [
-                ['Explore', footerLinks.explore],
-                ['Tours', footerLinks.tours],
-                ['Company', footerLinks.company],
-                ['Support', footerLinks.support],
-              ] as const
-            ).map(([title, links]) => (
+            {columns.map(([title, links]) => (
               <div key={title}>
                 <h3 className="mb-4 font-heading text-sm font-semibold tracking-wide text-secondary-foreground">
                   {title}
