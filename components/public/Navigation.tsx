@@ -8,6 +8,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useWhatsAppHref } from '@/hooks/use-whatsapp-link';
 import { BrandLogo } from '@/components/BrandLogo';
+import { BrandLogoGlow } from '@/components/BrandLogoGlow';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
 
 const baseNavLinks = [
@@ -86,12 +87,14 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
               transform: `translate(${logoOffsetX}px, ${logoOffsetY}px)`,
             }}
           >
-            <BrandLogo
-              height={logoHeight}
-              priority
-              className="w-auto drop-shadow-md transition-opacity duration-300 group-hover:opacity-90"
-              style={{ height: logoHeight }}
-            />
+            <BrandLogoGlow settings={brand.logo}>
+              <BrandLogo
+                height={logoHeight}
+                priority
+                className="w-auto drop-shadow-md transition-opacity duration-300 group-hover:opacity-90"
+                style={{ height: logoHeight }}
+              />
+            </BrandLogoGlow>
           </Link>
 
           <div className="flex items-center gap-0.5">

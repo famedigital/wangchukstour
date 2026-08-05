@@ -1,5 +1,6 @@
 /** Shared Cloudinary brand logo URLs (crisp retina delivery). */
 
+import type { CSSProperties } from 'react'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url'
 
 export const BRAND_LOGO_CLOUD_NAME = 'hckgrdeh'
@@ -21,6 +22,11 @@ export const DEFAULT_LOGO_OFFSET_X = 0
  */
 export const DEFAULT_LOGO_OFFSET_Y = 20
 
+export const DEFAULT_LOGO_GLOW_COLOR = '#fff6e0'
+export const DEFAULT_LOGO_GLOW_INTENSITY = 65
+
+export type BrandLogoGlowShape = 'circle' | 'oval'
+
 export type BrandLogoSettings = {
   /** Custom logo image URL. Empty/null uses the built-in Cloudinary asset. */
   url: string
@@ -32,6 +38,13 @@ export type BrandLogoSettings = {
   offsetX: number
   /** Vertical offset from nav (px). Positive hangs below the bar. */
   offsetY: number
+  /** Soft LED / halo behind the logo (nav only; independent of nav bar style). */
+  glowEnabled: boolean
+  glowShape: BrandLogoGlowShape
+  /** LED / halo color (hex). */
+  glowColor: string
+  /** Glow strength 0–100. */
+  glowIntensity: number
 }
 
 export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
@@ -40,6 +53,10 @@ export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   height: DEFAULT_NAV_LOGO_HEIGHT,
   offsetX: DEFAULT_LOGO_OFFSET_X,
   offsetY: DEFAULT_LOGO_OFFSET_Y,
+  glowEnabled: true,
+  glowShape: 'oval',
+  glowColor: DEFAULT_LOGO_GLOW_COLOR,
+  glowIntensity: DEFAULT_LOGO_GLOW_INTENSITY,
 }
 
 function asNumber(value: unknown, fallback: number): number {
@@ -55,6 +72,16 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
+function asHexColor(value: unknown, fallback: string): string {
+  const raw = asString(value)
+  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw)) return raw
+  return fallback
+}
+
+function asGlowShape(value: unknown): BrandLogoGlowShape {
+  return value === 'circle' ? 'circle' : 'oval'
+}
+
 /** Normalize a CRM / site_settings blob into BrandLogoSettings. */
 export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -65,12 +92,74 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
     24,
     Math.min(200, asNumber(obj.height ?? obj.navHeight, DEFAULT_NAV_LOGO_HEIGHT))
   )
+  const glowEnabled =
+    typeof obj.glowEnabled === 'boolean'
+      ? obj.glowEnabled
+      : obj.glowEnabled === 'false'
+        ? false
+        : DEFAULT_BRAND_LOGO_SETTINGS.glowEnabled
+
   return {
     url: asString(obj.url ?? obj.logoUrl ?? obj.logo_url),
     publicId: asString(obj.publicId ?? obj.public_id),
     height,
     offsetX: Math.max(-200, Math.min(200, asNumber(obj.offsetX ?? obj.horizontal, DEFAULT_LOGO_OFFSET_X))),
     offsetY: Math.max(-200, Math.min(200, asNumber(obj.offsetY ?? obj.vertical, DEFAULT_LOGO_OFFSET_Y))),
+    glowEnabled,
+    glowShape: asGlowShape(obj.glowShape ?? obj.shape),
+    glowColor: asHexColor(obj.glowColor ?? obj.ledColor, DEFAULT_LOGO_GLOW_COLOR),
+    glowIntensity: Math.max(
+      0,
+      Math.min(100, asNumber(obj.glowIntensity ?? obj.ledIntensity, DEFAULT_LOGO_GLOW_INTENSITY))
+    ),
+  }
+}
+
+/** Convert #rgb / #rrggbb to rgba() string. */
+export function hexToRgba(hex: string, alpha: number): string {
+  const raw = hex.replace('#', '')
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw.slice(0, 6)
+  const n = Number.parseInt(full, 16)
+  if (!Number.isFinite(n)) return `rgba(255, 246, 224, ${alpha})`
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`
+}
+
+/**
+ * CSS for the LED / oval halo behind the logo.
+ * Independent of nav solid/transparent styling.
+ */
+export function brandLogoGlowStyle(
+  settings: Pick<BrandLogoSettings, 'glowEnabled' | 'glowShape' | 'glowColor' | 'glowIntensity' | 'height'>
+): CSSProperties | null {
+  if (!settings.glowEnabled || settings.glowIntensity <= 0) return null
+
+  const t = settings.glowIntensity / 100
+  const h = settings.height
+  const isCircle = settings.glowShape === 'circle'
+  const size = isCircle ? h * 1.35 : h * 1.15
+  const width = isCircle ? size : size * BRAND_LOGO_ASPECT * 1.05
+  const color = settings.glowColor || DEFAULT_LOGO_GLOW_COLOR
+
+  return {
+    width,
+    height: size,
+    borderRadius: '50%',
+    background: `radial-gradient(ellipse at center, ${hexToRgba(color, 0.95 * t)} 0%, ${hexToRgba(color, 0.45 * t)} 42%, ${hexToRgba(color, 0)} 72%)`,
+    boxShadow: [
+      `0 0 ${8 + 16 * t}px ${hexToRgba(color, 0.85 * t)}`,
+      `0 0 ${18 + 36 * t}px ${hexToRgba(color, 0.55 * t)}`,
+      `0 0 ${32 + 56 * t}px ${hexToRgba(color, 0.28 * t)}`,
+    ].join(', '),
+    filter: `blur(${1 + 2.5 * t}px)`,
   }
 }
 
