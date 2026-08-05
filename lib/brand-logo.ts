@@ -1,4 +1,4 @@
-/** Shared Cloudinary brand logo URLs (crisp retina delivery). */
+/** Shared Cloudinary brand logo URLs + nav backdrop (standout plate). */
 
 import type { CSSProperties } from 'react'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url'
@@ -10,54 +10,62 @@ export const BRAND_LOGO_PUBLIC_ID = 'wangchukstlogo_usxclz'
 /** Intrinsic aspect ratio of the uploaded PNG (width / height). */
 export const BRAND_LOGO_ASPECT = 859 / 529
 
-/** Default nav logo display height (CSS px) — matches previous overhanging logo. */
 export const DEFAULT_NAV_LOGO_HEIGHT = 68
-
-/** Default horizontal offset from natural nav position (px, + = right). */
 export const DEFAULT_LOGO_OFFSET_X = 0
-
-/**
- * Default vertical offset from natural nav position (px, + = down).
- * Positive values hang the logo below the thin nav bar.
- */
 export const DEFAULT_LOGO_OFFSET_Y = 20
 
-export const DEFAULT_LOGO_GLOW_COLOR = '#fff6e0'
-export const DEFAULT_LOGO_GLOW_COLOR_END = '#c4a35a'
-export const DEFAULT_LOGO_GLOW_INTENSITY = 65
-export const DEFAULT_LOGO_GLOW_GRADIENT_SPREAD = 55
-/** Glow position relative to logo center (px). */
-export const DEFAULT_LOGO_GLOW_OFFSET_X = 0
-export const DEFAULT_LOGO_GLOW_OFFSET_Y = 0
-
-export type BrandLogoGlowShape = 'circle' | 'oval'
+export type BrandLogoGlowShape = 'circle' | 'oval' | 'rounded' | 'pill' | 'square'
+export type BrandLogoBgMode = 'solid' | 'gradient'
 
 export type BrandLogoSettings = {
-  /** Custom logo image URL. Empty/null uses the built-in Cloudinary asset. */
   url: string
-  /** Optional Cloudinary public_id when picked from media library. */
   publicId: string
-  /** Display height in the public nav (CSS pixels). */
   height: number
-  /** Horizontal offset from nav (px). */
   offsetX: number
-  /** Vertical offset from nav (px). Positive hangs below the bar. */
   offsetY: number
-  /** Soft LED / halo behind the logo (nav only; independent of nav bar style). */
+
+  /** Master switch for the standout plate behind the nav logo. */
   glowEnabled: boolean
   glowShape: BrandLogoGlowShape
-  /** Gradient center / core color (hex). */
+
+  /** Solid plate color — main tool so the logo reads over hero photos. */
+  bgColor: string
+  /** Solid plate opacity 0–100. */
+  bgOpacity: number
+  /** solid = flat color plate; gradient = soft LED wash. */
+  bgMode: BrandLogoBgMode
+
+  /** Gradient colors (used when bgMode = gradient, and for outer glow tint). */
   glowColor: string
-  /** Gradient outer / edge color (hex). */
   glowColorEnd: string
-  /** How wide the gradient softens outward (0–100). */
   glowGradientSpread: number
-  /** Glow strength 0–100. */
   glowIntensity: number
-  /** LED glow horizontal nudge vs logo center (px). */
+
+  /** Extra padding around the logo inside the shape (px). */
+  backdropPadding: number
+  /** Corner radius for "rounded" shape (px). */
+  backdropRadius: number
+
+  /** Position of the plate vs logo center. */
   glowOffsetX: number
-  /** LED glow vertical nudge vs logo center (px). */
   glowOffsetY: number
+
+  /** Photoshop-style outer glow. */
+  outerGlowEnabled: boolean
+  outerGlowColor: string
+  outerGlowSize: number
+  outerGlowIntensity: number
+
+  /** Photoshop-style drop shadow. */
+  shadowEnabled: boolean
+  shadowColor: string
+  shadowBlur: number
+  shadowOffsetX: number
+  shadowOffsetY: number
+  shadowOpacity: number
+
+  /** Soft pulse on the plate (LED feel). */
+  pulseEnabled: boolean
 }
 
 export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
@@ -68,12 +76,28 @@ export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   offsetY: DEFAULT_LOGO_OFFSET_Y,
   glowEnabled: true,
   glowShape: 'oval',
-  glowColor: DEFAULT_LOGO_GLOW_COLOR,
-  glowColorEnd: DEFAULT_LOGO_GLOW_COLOR_END,
-  glowGradientSpread: DEFAULT_LOGO_GLOW_GRADIENT_SPREAD,
-  glowIntensity: DEFAULT_LOGO_GLOW_INTENSITY,
-  glowOffsetX: DEFAULT_LOGO_GLOW_OFFSET_X,
-  glowOffsetY: DEFAULT_LOGO_GLOW_OFFSET_Y,
+  bgColor: '#ffffff',
+  bgOpacity: 92,
+  bgMode: 'solid',
+  glowColor: '#fff6e0',
+  glowColorEnd: '#c4a35a',
+  glowGradientSpread: 55,
+  glowIntensity: 70,
+  backdropPadding: 16,
+  backdropRadius: 16,
+  glowOffsetX: 0,
+  glowOffsetY: 0,
+  outerGlowEnabled: true,
+  outerGlowColor: '#c4a35a',
+  outerGlowSize: 22,
+  outerGlowIntensity: 55,
+  shadowEnabled: true,
+  shadowColor: '#0c1222',
+  shadowBlur: 18,
+  shadowOffsetX: 0,
+  shadowOffsetY: 8,
+  shadowOpacity: 40,
+  pulseEnabled: false,
 }
 
 function asNumber(value: unknown, fallback: number): number {
@@ -95,8 +119,26 @@ function asHexColor(value: unknown, fallback: string): string {
   return fallback
 }
 
+function asBool(value: unknown, fallback: boolean): boolean {
+  if (typeof value === 'boolean') return value
+  if (value === 'true') return true
+  if (value === 'false') return false
+  return fallback
+}
+
 function asGlowShape(value: unknown): BrandLogoGlowShape {
-  return value === 'circle' ? 'circle' : 'oval'
+  if (value === 'circle' || value === 'oval' || value === 'rounded' || value === 'pill' || value === 'square') {
+    return value
+  }
+  return 'oval'
+}
+
+function asBgMode(value: unknown): BrandLogoBgMode {
+  return value === 'gradient' ? 'gradient' : 'solid'
+}
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n))
 }
 
 /** Normalize a CRM / site_settings blob into BrandLogoSettings. */
@@ -105,53 +147,41 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
     return { ...DEFAULT_BRAND_LOGO_SETTINGS }
   }
   const obj = raw as Record<string, unknown>
-  const height = Math.max(
-    24,
-    Math.min(200, asNumber(obj.height ?? obj.navHeight, DEFAULT_NAV_LOGO_HEIGHT))
-  )
-  const glowEnabled =
-    typeof obj.glowEnabled === 'boolean'
-      ? obj.glowEnabled
-      : obj.glowEnabled === 'false'
-        ? false
-        : DEFAULT_BRAND_LOGO_SETTINGS.glowEnabled
+  const d = DEFAULT_BRAND_LOGO_SETTINGS
 
   return {
     url: asString(obj.url ?? obj.logoUrl ?? obj.logo_url),
     publicId: asString(obj.publicId ?? obj.public_id),
-    height,
-    offsetX: Math.max(-200, Math.min(200, asNumber(obj.offsetX ?? obj.horizontal, DEFAULT_LOGO_OFFSET_X))),
-    offsetY: Math.max(-200, Math.min(200, asNumber(obj.offsetY ?? obj.vertical, DEFAULT_LOGO_OFFSET_Y))),
-    glowEnabled,
+    height: clamp(asNumber(obj.height ?? obj.navHeight, d.height), 24, 200),
+    offsetX: clamp(asNumber(obj.offsetX ?? obj.horizontal, d.offsetX), -200, 200),
+    offsetY: clamp(asNumber(obj.offsetY ?? obj.vertical, d.offsetY), -200, 200),
+    glowEnabled: asBool(obj.glowEnabled, d.glowEnabled),
     glowShape: asGlowShape(obj.glowShape ?? obj.shape),
-    glowColor: asHexColor(obj.glowColor ?? obj.ledColor, DEFAULT_LOGO_GLOW_COLOR),
-    glowColorEnd: asHexColor(
-      obj.glowColorEnd ?? obj.glowGradientEnd ?? obj.ledColorEnd,
-      DEFAULT_LOGO_GLOW_COLOR_END
-    ),
-    glowGradientSpread: Math.max(
-      0,
-      Math.min(
-        100,
-        asNumber(obj.glowGradientSpread ?? obj.gradientSpread, DEFAULT_LOGO_GLOW_GRADIENT_SPREAD)
-      )
-    ),
-    glowIntensity: Math.max(
-      0,
-      Math.min(100, asNumber(obj.glowIntensity ?? obj.ledIntensity, DEFAULT_LOGO_GLOW_INTENSITY))
-    ),
-    glowOffsetX: Math.max(
-      -120,
-      Math.min(120, asNumber(obj.glowOffsetX ?? obj.ledOffsetX, DEFAULT_LOGO_GLOW_OFFSET_X))
-    ),
-    glowOffsetY: Math.max(
-      -120,
-      Math.min(120, asNumber(obj.glowOffsetY ?? obj.ledOffsetY, DEFAULT_LOGO_GLOW_OFFSET_Y))
-    ),
+    bgColor: asHexColor(obj.bgColor ?? obj.fillColor ?? obj.glowColor, d.bgColor),
+    bgOpacity: clamp(asNumber(obj.bgOpacity ?? obj.fillOpacity, d.bgOpacity), 0, 100),
+    bgMode: asBgMode(obj.bgMode ?? obj.fillMode),
+    glowColor: asHexColor(obj.glowColor ?? obj.ledColor, d.glowColor),
+    glowColorEnd: asHexColor(obj.glowColorEnd ?? obj.glowGradientEnd, d.glowColorEnd),
+    glowGradientSpread: clamp(asNumber(obj.glowGradientSpread ?? obj.gradientSpread, d.glowGradientSpread), 0, 100),
+    glowIntensity: clamp(asNumber(obj.glowIntensity ?? obj.ledIntensity, d.glowIntensity), 0, 100),
+    backdropPadding: clamp(asNumber(obj.backdropPadding ?? obj.padding, d.backdropPadding), 0, 64),
+    backdropRadius: clamp(asNumber(obj.backdropRadius ?? obj.radius, d.backdropRadius), 0, 80),
+    glowOffsetX: clamp(asNumber(obj.glowOffsetX ?? obj.ledOffsetX, d.glowOffsetX), -120, 120),
+    glowOffsetY: clamp(asNumber(obj.glowOffsetY ?? obj.ledOffsetY, d.glowOffsetY), -120, 120),
+    outerGlowEnabled: asBool(obj.outerGlowEnabled, d.outerGlowEnabled),
+    outerGlowColor: asHexColor(obj.outerGlowColor, d.outerGlowColor),
+    outerGlowSize: clamp(asNumber(obj.outerGlowSize, d.outerGlowSize), 0, 80),
+    outerGlowIntensity: clamp(asNumber(obj.outerGlowIntensity, d.outerGlowIntensity), 0, 100),
+    shadowEnabled: asBool(obj.shadowEnabled, d.shadowEnabled),
+    shadowColor: asHexColor(obj.shadowColor, d.shadowColor),
+    shadowBlur: clamp(asNumber(obj.shadowBlur, d.shadowBlur), 0, 60),
+    shadowOffsetX: clamp(asNumber(obj.shadowOffsetX, d.shadowOffsetX), -40, 40),
+    shadowOffsetY: clamp(asNumber(obj.shadowOffsetY, d.shadowOffsetY), -40, 40),
+    shadowOpacity: clamp(asNumber(obj.shadowOpacity, d.shadowOpacity), 0, 100),
+    pulseEnabled: asBool(obj.pulseEnabled, d.pulseEnabled),
   }
 }
 
-/** Convert #rgb / #rrggbb to rgba() string. */
 export function hexToRgba(hex: string, alpha: number): string {
   const raw = hex.replace('#', '')
   const full =
@@ -162,70 +192,118 @@ export function hexToRgba(hex: string, alpha: number): string {
           .join('')
       : raw.slice(0, 6)
   const n = Number.parseInt(full, 16)
-  if (!Number.isFinite(n)) return `rgba(255, 246, 224, ${alpha})`
+  if (!Number.isFinite(n)) return `rgba(255, 255, 255, ${alpha})`
   const r = (n >> 16) & 255
   const g = (n >> 8) & 255
   const b = n & 255
   return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`
 }
 
-/**
- * CSS for the LED / oval halo behind the logo.
- * Independent of nav solid/transparent styling.
- */
-export function brandLogoGlowStyle(
-  settings: Pick<
-    BrandLogoSettings,
-    | 'glowEnabled'
-    | 'glowShape'
-    | 'glowColor'
-    | 'glowColorEnd'
-    | 'glowGradientSpread'
-    | 'glowIntensity'
-    | 'height'
-  >
-): CSSProperties | null {
-  if (!settings.glowEnabled || settings.glowIntensity <= 0) return null
-
-  const t = settings.glowIntensity / 100
-  const spread = Math.max(0, Math.min(100, settings.glowGradientSpread ?? DEFAULT_LOGO_GLOW_GRADIENT_SPREAD)) / 100
+function shapeMetrics(settings: BrandLogoSettings): {
+  width: number
+  height: number
+  borderRadius: string
+} {
   const h = settings.height
-  const isCircle = settings.glowShape === 'circle'
-  const size = isCircle ? h * 1.35 : h * 1.15
-  const width = isCircle ? size : size * BRAND_LOGO_ASPECT * 1.05
-  const center = settings.glowColor || DEFAULT_LOGO_GLOW_COLOR
-  const edge = settings.glowColorEnd || DEFAULT_LOGO_GLOW_COLOR_END
+  const pad = settings.backdropPadding
+  const plateH = h + pad * 2
+  const logoW = h * BRAND_LOGO_ASPECT
+  const plateW = logoW + pad * 2
 
-  // Tighter spread = denser core; wider = softer fade to the edge color then transparent
-  const midStop = Math.round(18 + 28 * (1 - spread))
-  const edgeStop = Math.round(40 + 35 * spread)
-  const fadeStop = Math.round(Math.min(96, edgeStop + 18 + 20 * spread))
-
-  return {
-    width,
-    height: size,
-    borderRadius: '50%',
-    background: [
-      `radial-gradient(ellipse at center,`,
-      `${hexToRgba(center, 0.98 * t)} 0%,`,
-      `${hexToRgba(center, 0.72 * t)} ${midStop}%,`,
-      `${hexToRgba(edge, 0.55 * t)} ${edgeStop}%,`,
-      `${hexToRgba(edge, 0)} ${fadeStop}%`,
-      `)`,
-    ].join(' '),
-    boxShadow: [
-      `0 0 ${8 + 16 * t}px ${hexToRgba(center, 0.8 * t)}`,
-      `0 0 ${18 + 36 * t}px ${hexToRgba(edge, 0.5 * t)}`,
-      `0 0 ${32 + 56 * t}px ${hexToRgba(edge, 0.25 * t)}`,
-    ].join(', '),
-    filter: `blur(${1 + 2.5 * t}px)`,
+  switch (settings.glowShape) {
+    case 'circle': {
+      const size = Math.max(plateH, plateW) * 1.02
+      return { width: size, height: size, borderRadius: '50%' }
+    }
+    case 'oval':
+      return { width: plateW * 1.08, height: plateH * 1.05, borderRadius: '50%' }
+    case 'pill':
+      return { width: plateW, height: plateH, borderRadius: '9999px' }
+    case 'square': {
+      const size = Math.max(plateH, plateW)
+      return { width: size, height: size, borderRadius: '0px' }
+    }
+    case 'rounded':
+    default:
+      return {
+        width: plateW,
+        height: plateH,
+        borderRadius: `${settings.backdropRadius}px`,
+      }
   }
 }
 
+function plateBackground(settings: BrandLogoSettings): string {
+  if (settings.bgMode === 'gradient') {
+    const t = settings.glowIntensity / 100
+    const spread = settings.glowGradientSpread / 100
+    const midStop = Math.round(18 + 28 * (1 - spread))
+    const edgeStop = Math.round(40 + 35 * spread)
+    const fadeStop = Math.round(Math.min(98, edgeStop + 18 + 20 * spread))
+    const center = settings.glowColor
+    const edge = settings.glowColorEnd
+    // Keep a solid-ish core so the logo still has a reading plate
+    return [
+      `radial-gradient(ellipse at center,`,
+      `${hexToRgba(center, Math.max(0.75, 0.95 * t))} 0%,`,
+      `${hexToRgba(center, 0.85 * t)} ${midStop}%,`,
+      `${hexToRgba(edge, 0.65 * t)} ${edgeStop}%,`,
+      `${hexToRgba(edge, 0.15 * t)} ${fadeStop}%`,
+      `)`,
+    ].join(' ')
+  }
+
+  return hexToRgba(settings.bgColor, settings.bgOpacity / 100)
+}
+
+function plateBoxShadow(settings: BrandLogoSettings): string {
+  const parts: string[] = []
+
+  if (settings.outerGlowEnabled && settings.outerGlowIntensity > 0 && settings.outerGlowSize > 0) {
+    const g = settings.outerGlowIntensity / 100
+    const size = settings.outerGlowSize
+    const c = settings.outerGlowColor
+    parts.push(`0 0 ${Math.round(size * 0.45)}px ${hexToRgba(c, 0.95 * g)}`)
+    parts.push(`0 0 ${size}px ${hexToRgba(c, 0.65 * g)}`)
+    parts.push(`0 0 ${Math.round(size * 1.7)}px ${hexToRgba(c, 0.35 * g)}`)
+  }
+
+  if (settings.shadowEnabled && settings.shadowOpacity > 0) {
+    const a = settings.shadowOpacity / 100
+    parts.push(
+      `${settings.shadowOffsetX}px ${settings.shadowOffsetY}px ${settings.shadowBlur}px ${hexToRgba(settings.shadowColor, a)}`
+    )
+  }
+
+  // Subtle edge so solid plates read on light heroes too
+  if (settings.bgMode === 'solid' && settings.bgOpacity > 40) {
+    parts.push(`inset 0 0 0 1px ${hexToRgba('#ffffff', 0.35)}`)
+  }
+
+  return parts.join(', ')
+}
+
 /**
- * Build a Cloudinary URL sized for the on-screen CSS height.
- * Uses fit + best quality PNG + light sharpen so downscales stay crisp on retina.
+ * CSS for the standout plate behind the logo.
+ * Independent of nav solid/transparent styling.
  */
+export function brandLogoGlowStyle(settings: BrandLogoSettings): CSSProperties | null {
+  if (!settings.glowEnabled) return null
+
+  const { width, height, borderRadius } = shapeMetrics(settings)
+
+  return {
+    width,
+    height,
+    borderRadius,
+    background: plateBackground(settings),
+    boxShadow: plateBoxShadow(settings) || undefined,
+  }
+}
+
+/** @deprecated alias — same as brandLogoGlowStyle */
+export const brandLogoBackdropStyle = brandLogoGlowStyle
+
 export function brandLogoUrl(displayHeightPx: number, dpr = 2): string {
   const h = Math.max(1, Math.round(displayHeightPx * dpr))
   const transform = [`c_fit`, `h_${h}`, `q_auto:best`, `f_png`, `e_sharpen:50`].join(',')
@@ -238,10 +316,6 @@ export function brandLogoSrcSet(displayHeightPx: number): string {
     .join(', ')
 }
 
-/**
- * Resolve the image URL for a given display height.
- * Custom CMS URLs are optimized when they are Cloudinary; otherwise used as-is.
- */
 export function resolveBrandLogoSrc(
   settings: Pick<BrandLogoSettings, 'url'> | null | undefined,
   displayHeightPx: number,

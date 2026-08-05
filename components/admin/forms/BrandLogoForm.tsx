@@ -63,6 +63,49 @@ function SliderField({
   );
 }
 
+function ColorField({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  hint?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          type="color"
+          value={value.slice(0, 7)}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-10 w-14 cursor-pointer rounded border bg-transparent p-1"
+        />
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="max-w-[9rem] font-mono text-sm"
+        />
+      </div>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
+
+const SHAPES: { value: BrandLogoGlowShape; label: string }[] = [
+  { value: 'oval', label: 'Oval' },
+  { value: 'circle', label: 'Circle' },
+  { value: 'rounded', label: 'Rounded' },
+  { value: 'pill', label: 'Pill' },
+  { value: 'square', label: 'Square' },
+];
+
 export function BrandLogoForm() {
   const [settings, setSettings] = useState<BrandLogoSettings>({
     ...DEFAULT_BRAND_LOGO_SETTINGS,
@@ -103,6 +146,10 @@ export function BrandLogoForm() {
     ? settings.url
     : brandLogoUrl(settings.height, 2);
 
+  const patch = (partial: Partial<BrandLogoSettings>) => {
+    setSettings((s) => ({ ...s, ...partial }));
+  };
+
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -114,7 +161,7 @@ export function BrandLogoForm() {
           key: 'brand_logo',
           value: normalized,
           category: 'brand',
-          description: 'Public site logo, nav position, and LED glow',
+          description: 'Public site logo, nav position, and standout backdrop',
           is_public: true,
         }),
       });
@@ -129,14 +176,6 @@ export function BrandLogoForm() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const resetDefaults = () => {
-    setSettings({ ...DEFAULT_BRAND_LOGO_SETTINGS });
-  };
-
-  const setShape = (shape: BrandLogoGlowShape) => {
-    setSettings((s) => ({ ...s, glowShape: shape }));
   };
 
   if (loading) {
@@ -178,7 +217,7 @@ export function BrandLogoForm() {
                   <Button
                     type="button"
                     variant="ghost"
-                    onClick={() => setSettings((s) => ({ ...s, url: '', publicId: '' }))}
+                    onClick={() => patch({ url: '', publicId: '' })}
                   >
                     Use default logo
                   </Button>
@@ -190,7 +229,7 @@ export function BrandLogoForm() {
                   id="logo-url"
                   value={settings.url}
                   placeholder="https://res.cloudinary.com/…"
-                  onChange={(e) => setSettings((s) => ({ ...s, url: e.target.value }))}
+                  onChange={(e) => patch({ url: e.target.value })}
                 />
               </div>
             </div>
@@ -201,11 +240,9 @@ export function BrandLogoForm() {
           <div>
             <h2 className="text-lg font-semibold">Size &amp; position</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Drag the sliders to place the logo on the public nav. Positive vertical offset hangs
-              it below the thin bar.
+              Place the logo on the public nav. Positive vertical offset hangs it below the bar.
             </p>
           </div>
-
           <div className="space-y-5">
             <SliderField
               id="logo-height"
@@ -213,29 +250,27 @@ export function BrandLogoForm() {
               value={settings.height}
               min={24}
               max={160}
-              hint="Typical: 56–80px"
               formatValue={(n) => `${n}px`}
-              onChange={(height) => setSettings((s) => ({ ...s, height }))}
+              onChange={(height) => patch({ height })}
             />
             <SliderField
               id="logo-offset-x"
-              label="Horizontal position"
+              label="Left / right"
               value={settings.offsetX}
               min={-120}
               max={120}
-              hint="Left ← → Right"
               formatValue={(n) => `${n}px`}
-              onChange={(offsetX) => setSettings((s) => ({ ...s, offsetX }))}
+              onChange={(offsetX) => patch({ offsetX })}
             />
             <SliderField
               id="logo-offset-y"
-              label="Vertical position (up / down)"
+              label="Up / down"
               value={settings.offsetY}
               min={-80}
               max={120}
               hint="↑ Up (negative) · Down / overhang (positive) ↓"
               formatValue={(n) => `${n}px`}
-              onChange={(offsetY) => setSettings((s) => ({ ...s, offsetY }))}
+              onChange={(offsetY) => patch({ offsetY })}
             />
           </div>
         </Card>
@@ -243,38 +278,33 @@ export function BrandLogoForm() {
         <Card className="space-y-6 p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 className="text-lg font-semibold">LED glow backdrop</h2>
+              <h2 className="text-lg font-semibold">Standout backdrop</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Oval or circle light behind the logo so it stays clear on any hero. Independent of
-                the nav bar background.
+                Solid plate behind the logo so it stays readable when offset over the hero. Independent
+                of the nav bar.
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Switch
                 checked={settings.glowEnabled}
-                onCheckedChange={(glowEnabled) => setSettings((s) => ({ ...s, glowEnabled }))}
-                id="logo-glow-enabled"
+                onCheckedChange={(glowEnabled) => patch({ glowEnabled })}
+                id="logo-backdrop-enabled"
               />
-              <Label htmlFor="logo-glow-enabled">Enabled</Label>
+              <Label htmlFor="logo-backdrop-enabled">Enabled</Label>
             </div>
           </div>
 
-          <div className={cn('space-y-5', !settings.glowEnabled && 'pointer-events-none opacity-50')}>
+          <div className={cn('space-y-6', !settings.glowEnabled && 'pointer-events-none opacity-50')}>
             <div className="space-y-2">
               <Label>Shape</Label>
               <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    ['oval', 'Oval'],
-                    ['circle', 'Circle'],
-                  ] as const
-                ).map(([value, label]) => (
+                {SHAPES.map(({ value, label }) => (
                   <Button
                     key={value}
                     type="button"
                     size="sm"
                     variant={settings.glowShape === value ? 'default' : 'outline'}
-                    onClick={() => setShape(value)}
+                    onClick={() => patch({ glowShape: value })}
                   >
                     {label}
                   </Button>
@@ -282,106 +312,256 @@ export function BrandLogoForm() {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="logo-glow-color">Gradient center</Label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="logo-glow-color"
-                    type="color"
-                    value={settings.glowColor.slice(0, 7)}
-                    onChange={(e) => setSettings((s) => ({ ...s, glowColor: e.target.value }))}
-                    className="h-10 w-14 cursor-pointer rounded border bg-transparent p-1"
-                  />
-                  <Input
-                    value={settings.glowColor}
-                    onChange={(e) => setSettings((s) => ({ ...s, glowColor: e.target.value }))}
-                    className="max-w-[9rem] font-mono text-sm"
-                    placeholder="#fff6e0"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">Bright core behind the logo</p>
+            {settings.glowShape === 'rounded' ? (
+              <SliderField
+                id="logo-backdrop-radius"
+                label="Corner radius"
+                value={settings.backdropRadius}
+                min={0}
+                max={48}
+                formatValue={(n) => `${n}px`}
+                onChange={(backdropRadius) => patch({ backdropRadius })}
+              />
+            ) : null}
+
+            <SliderField
+              id="logo-backdrop-padding"
+              label="Padding around logo"
+              value={settings.backdropPadding}
+              min={0}
+              max={48}
+              hint="Larger padding = bigger plate behind the mark"
+              formatValue={(n) => `${n}px`}
+              onChange={(backdropPadding) => patch({ backdropPadding })}
+            />
+
+            <div className="space-y-2">
+              <Label>Fill type</Label>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['solid', 'Solid color'],
+                    ['gradient', 'Gradient wash'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Button
+                    key={value}
+                    type="button"
+                    size="sm"
+                    variant={settings.bgMode === value ? 'default' : 'outline'}
+                    onClick={() => patch({ bgMode: value })}
+                  >
+                    {label}
+                  </Button>
+                ))}
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="logo-glow-color-end">Gradient edge</Label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="logo-glow-color-end"
-                    type="color"
-                    value={settings.glowColorEnd.slice(0, 7)}
-                    onChange={(e) => setSettings((s) => ({ ...s, glowColorEnd: e.target.value }))}
-                    className="h-10 w-14 cursor-pointer rounded border bg-transparent p-1"
-                  />
-                  <Input
-                    value={settings.glowColorEnd}
-                    onChange={(e) => setSettings((s) => ({ ...s, glowColorEnd: e.target.value }))}
-                    className="max-w-[9rem] font-mono text-sm"
-                    placeholder="#c4a35a"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">Outer ring that fades out</p>
-              </div>
+              <p className="text-xs text-muted-foreground">
+                Use <strong>Solid color</strong> for maximum standout over busy hero photos.
+              </p>
             </div>
 
-            <div
-              className="h-3 w-full rounded-full border"
-              style={{
-                background: `radial-gradient(ellipse at center, ${settings.glowColor} 0%, ${settings.glowColorEnd} 55%, transparent 80%)`,
-              }}
-              aria-hidden
-            />
+            {settings.bgMode === 'solid' ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ColorField
+                  id="logo-bg-color"
+                  label="Background color"
+                  value={settings.bgColor}
+                  onChange={(bgColor) => patch({ bgColor })}
+                  hint="Plate color behind the logo"
+                />
+                <SliderField
+                  id="logo-bg-opacity"
+                  label="Background opacity"
+                  value={settings.bgOpacity}
+                  min={0}
+                  max={100}
+                  formatValue={(n) => `${n}%`}
+                  onChange={(bgOpacity) => patch({ bgOpacity })}
+                />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <ColorField
+                    id="logo-grad-center"
+                    label="Gradient center"
+                    value={settings.glowColor}
+                    onChange={(glowColor) => patch({ glowColor })}
+                  />
+                  <ColorField
+                    id="logo-grad-edge"
+                    label="Gradient edge"
+                    value={settings.glowColorEnd}
+                    onChange={(glowColorEnd) => patch({ glowColorEnd })}
+                  />
+                </div>
+                <SliderField
+                  id="logo-grad-spread"
+                  label="Gradient spread"
+                  value={settings.glowGradientSpread}
+                  min={0}
+                  max={100}
+                  formatValue={(n) => `${n}%`}
+                  onChange={(glowGradientSpread) => patch({ glowGradientSpread })}
+                />
+                <SliderField
+                  id="logo-grad-intensity"
+                  label="Gradient intensity"
+                  value={settings.glowIntensity}
+                  min={0}
+                  max={100}
+                  formatValue={(n) => `${n}%`}
+                  onChange={(glowIntensity) => patch({ glowIntensity })}
+                />
+              </div>
+            )}
 
             <SliderField
               id="logo-glow-offset-x"
-              label="Glow left / right"
+              label="Plate left / right"
               value={settings.glowOffsetX}
               min={-80}
               max={80}
-              hint="← Left · Right →"
               formatValue={(n) => `${n}px`}
-              onChange={(glowOffsetX) => setSettings((s) => ({ ...s, glowOffsetX }))}
+              onChange={(glowOffsetX) => patch({ glowOffsetX })}
             />
             <SliderField
               id="logo-glow-offset-y"
-              label="Glow up / down"
+              label="Plate up / down"
               value={settings.glowOffsetY}
               min={-80}
               max={80}
-              hint="↑ Up (negative) · Down (positive) ↓"
               formatValue={(n) => `${n}px`}
-              onChange={(glowOffsetY) => setSettings((s) => ({ ...s, glowOffsetY }))}
+              onChange={(glowOffsetY) => patch({ glowOffsetY })}
             />
+          </div>
+        </Card>
 
+        <Card className="space-y-6 p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Outer glow</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Soft light around the plate (Photoshop outer glow).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={settings.outerGlowEnabled}
+                onCheckedChange={(outerGlowEnabled) => patch({ outerGlowEnabled })}
+                id="logo-outer-glow"
+              />
+              <Label htmlFor="logo-outer-glow">Enabled</Label>
+            </div>
+          </div>
+          <div
+            className={cn('space-y-5', !settings.outerGlowEnabled && 'pointer-events-none opacity-50')}
+          >
+            <ColorField
+              id="logo-outer-glow-color"
+              label="Glow color"
+              value={settings.outerGlowColor}
+              onChange={(outerGlowColor) => patch({ outerGlowColor })}
+            />
             <SliderField
-              id="logo-glow-gradient-spread"
-              label="Gradient spread"
-              value={settings.glowGradientSpread}
+              id="logo-outer-glow-size"
+              label="Glow size"
+              value={settings.outerGlowSize}
+              min={0}
+              max={80}
+              formatValue={(n) => `${n}px`}
+              onChange={(outerGlowSize) => patch({ outerGlowSize })}
+            />
+            <SliderField
+              id="logo-outer-glow-intensity"
+              label="Glow intensity"
+              value={settings.outerGlowIntensity}
               min={0}
               max={100}
-              hint="Tighter core ← → Softer fade"
               formatValue={(n) => `${n}%`}
-              onChange={(glowGradientSpread) => setSettings((s) => ({ ...s, glowGradientSpread }))}
+              onChange={(outerGlowIntensity) => patch({ outerGlowIntensity })}
             />
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={settings.pulseEnabled}
+                onCheckedChange={(pulseEnabled) => patch({ pulseEnabled })}
+                id="logo-pulse"
+              />
+              <Label htmlFor="logo-pulse">Soft LED pulse</Label>
+            </div>
+          </div>
+        </Card>
 
+        <Card className="space-y-6 p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Drop shadow</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Depth under the plate so it lifts off the hero photo.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={settings.shadowEnabled}
+                onCheckedChange={(shadowEnabled) => patch({ shadowEnabled })}
+                id="logo-shadow"
+              />
+              <Label htmlFor="logo-shadow">Enabled</Label>
+            </div>
+          </div>
+          <div className={cn('space-y-5', !settings.shadowEnabled && 'pointer-events-none opacity-50')}>
+            <ColorField
+              id="logo-shadow-color"
+              label="Shadow color"
+              value={settings.shadowColor}
+              onChange={(shadowColor) => patch({ shadowColor })}
+            />
             <SliderField
-              id="logo-glow-intensity"
-              label="Intensity"
-              value={settings.glowIntensity}
+              id="logo-shadow-blur"
+              label="Blur"
+              value={settings.shadowBlur}
+              min={0}
+              max={60}
+              formatValue={(n) => `${n}px`}
+              onChange={(shadowBlur) => patch({ shadowBlur })}
+            />
+            <SliderField
+              id="logo-shadow-ox"
+              label="Shadow left / right"
+              value={settings.shadowOffsetX}
+              min={-40}
+              max={40}
+              formatValue={(n) => `${n}px`}
+              onChange={(shadowOffsetX) => patch({ shadowOffsetX })}
+            />
+            <SliderField
+              id="logo-shadow-oy"
+              label="Shadow up / down"
+              value={settings.shadowOffsetY}
+              min={-40}
+              max={40}
+              formatValue={(n) => `${n}px`}
+              onChange={(shadowOffsetY) => patch({ shadowOffsetY })}
+            />
+            <SliderField
+              id="logo-shadow-opacity"
+              label="Shadow opacity"
+              value={settings.shadowOpacity}
               min={0}
               max={100}
               formatValue={(n) => `${n}%`}
-              onChange={(glowIntensity) => setSettings((s) => ({ ...s, glowIntensity }))}
+              onChange={(shadowOpacity) => patch({ shadowOpacity })}
             />
           </div>
         </Card>
 
         <Card className="space-y-4 p-6">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Live preview (nav bar)
+            Live preview (over hero)
           </p>
           <div className="relative overflow-visible rounded border">
             <div
-              className="flex h-12 items-center px-4"
+              className="flex h-14 items-center px-4"
               style={{
                 background:
                   'linear-gradient(90deg, rgba(12,18,34,0.55), rgba(12,18,34,0.25)), url(https://res.cloudinary.com/hckgrdeh/image/upload/c_fill,w_1200,h_200,q_auto,f_auto/v1782965945/punakhadzong_xkcrcu.jpg) center/cover',
@@ -399,7 +579,7 @@ export function BrandLogoForm() {
                     src={previewSrc}
                     alt=""
                     style={{ height: settings.height }}
-                    className="w-auto object-contain drop-shadow-md"
+                    className="w-auto object-contain"
                   />
                 </BrandLogoGlow>
               </div>
@@ -410,10 +590,6 @@ export function BrandLogoForm() {
               </div>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Preview uses a dark hero strip so you can judge the LED glow the same way visitors see
-            it over photos.
-          </p>
         </Card>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -421,9 +597,14 @@ export function BrandLogoForm() {
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             Save logo settings
           </Button>
-          <Button type="button" variant="outline" onClick={resetDefaults} disabled={saving}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setSettings({ ...DEFAULT_BRAND_LOGO_SETTINGS })}
+            disabled={saving}
+          >
             <RotateCcw className="size-4" />
-            Reset to defaults
+            Reset to standout defaults
           </Button>
         </div>
       </div>
@@ -434,11 +615,10 @@ export function BrandLogoForm() {
         onSelect={(media) => {
           const item = Array.isArray(media) ? media[0] : media;
           if (!item) return;
-          setSettings((s) => ({
-            ...s,
+          patch({
             url: item.secure_url || item.url,
             publicId: item.public_id || '',
-          }));
+          });
           setShowMediaPicker(false);
         }}
         allowedTypes={['image']}

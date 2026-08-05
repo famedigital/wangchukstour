@@ -8,9 +8,10 @@ export default function LogoSettingsPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Logo &amp; position</h1>
+          <h1 className="text-2xl font-bold">Logo &amp; standout</h1>
           <p className="mt-1 text-gray-500">
-            Update the site logo and how it sits on the public navigation bar
+            Update the logo, place it on the nav, and tune the backdrop plate so it stands out over
+            the hero
           </p>
         </div>
         <BrandLogoForm />
