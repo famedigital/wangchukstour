@@ -5,13 +5,12 @@ import { BrandLogoForm } from '@/components/admin/forms/BrandLogoForm';
 
 export default function LogoSettingsPage() {
   return (
-    <AdminLayout>
-      <div className="space-y-6">
-        <div>
+    <AdminLayout lockScroll>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+        <div className="shrink-0">
           <h1 className="text-2xl font-bold">Logo &amp; standout</h1>
-          <p className="mt-1 text-gray-500">
-            Update the logo, place it on the nav, and tune the backdrop plate so it stands out over
-            the hero
+          <p className="mt-1 text-sm text-gray-500">
+            Preview stays fixed on the right — scroll settings on the left
           </p>
         </div>
         <BrandLogoForm />

@@ -8,14 +8,17 @@ import type { AdminUser } from '@/lib/auth/rbac';
 import { Button } from '@/components/ui/button';
 import { keepAdminSessionAlive } from '@/lib/auth/fetch';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
+  /** When true, main content area does not scroll — child manages its own panes. */
+  lockScroll?: boolean;
 }
 
 const KEEPALIVE_MS = 10 * 60 * 1000; // refresh session every 10 minutes while browsing
 
-export function AdminLayout({ children }: AdminLayoutProps) {
+export function AdminLayout({ children, lockScroll = false }: AdminLayoutProps) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [user, setUser] = useState<AdminUser | null>(null);
@@ -158,7 +161,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           user={user}
           onMobileMenuOpen={() => setIsMobileSidebarOpen(true)}
         />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 pb-20 md:p-6 md:pb-6">
+        <main
+          className={cn(
+            'min-h-0 flex-1 overflow-x-hidden p-4 pb-20 md:p-6 md:pb-6',
+            lockScroll ? 'flex flex-col overflow-hidden' : 'overflow-y-auto'
+          )}
+        >
           {children}
         </main>
       </div>

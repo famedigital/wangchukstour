@@ -180,16 +180,81 @@ export function BrandLogoForm() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16 text-muted-foreground">
+      <div className="flex flex-1 items-center justify-center py-16 text-muted-foreground">
         <Loader2 className="mr-2 size-5 animate-spin" />
         Loading logo settings…
       </div>
     );
   }
 
+  const previewPanel = (
+    <Card className="space-y-4 p-4 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Live preview
+      </p>
+      <div className="relative overflow-visible rounded border">
+        <div
+          className="relative flex h-28 items-start overflow-visible px-4 pt-3"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(12,18,34,0.55), rgba(12,18,34,0.25)), url(https://res.cloudinary.com/hckgrdeh/image/upload/c_fill,w_1200,h_200,q_auto,f_auto/v1782965945/punakhadzong_xkcrcu.jpg) center/cover',
+          }}
+        >
+          <div
+            className="relative z-10"
+            style={{
+              transform: `translate(${settings.offsetX}px, ${settings.offsetY}px)`,
+            }}
+          >
+            <BrandLogoGlow settings={settings}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewSrc}
+                alt=""
+                style={{ height: settings.height }}
+                className="w-auto object-contain"
+              />
+            </BrandLogoGlow>
+          </div>
+          <div className="ml-auto flex gap-3 pt-1 text-xs text-white/80">
+            <span>Home</span>
+            <span>Tours</span>
+            <span>About</span>
+          </div>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Preview updates as you change settings. Save when it looks right.
+      </p>
+      <div className="flex flex-col gap-2">
+        <Button onClick={handleSave} disabled={saving} className="w-full">
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          Save logo settings
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => setSettings({ ...DEFAULT_BRAND_LOGO_SETTINGS })}
+          disabled={saving}
+        >
+          <RotateCcw className="size-4" />
+          Reset to defaults
+        </Button>
+      </div>
+    </Card>
+  );
+
   return (
     <>
-      <div className="space-y-6">
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)] lg:gap-6">
+        {/* Settings column — scrolls independently */}
+        <div className="min-h-0 space-y-6 overflow-y-auto overscroll-contain pr-1 pb-8">
+          {/* Mobile: compact sticky preview while scrolling settings */}
+          <div className="sticky top-0 z-20 -mx-1 bg-muted/95 px-1 pb-3 pt-1 backdrop-blur lg:hidden">
+            {previewPanel}
+          </div>
+
         <Card className="space-y-6 p-6">
           <div>
             <h2 className="text-lg font-semibold">Logo image</h2>
@@ -554,59 +619,12 @@ export function BrandLogoForm() {
             />
           </div>
         </Card>
-
-        <Card className="space-y-4 p-6">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Live preview (over hero)
-          </p>
-          <div className="relative overflow-visible rounded border">
-            <div
-              className="flex h-14 items-center px-4"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(12,18,34,0.55), rgba(12,18,34,0.25)), url(https://res.cloudinary.com/hckgrdeh/image/upload/c_fill,w_1200,h_200,q_auto,f_auto/v1782965945/punakhadzong_xkcrcu.jpg) center/cover',
-              }}
-            >
-              <div
-                className="relative z-10"
-                style={{
-                  transform: `translate(${settings.offsetX}px, ${settings.offsetY}px)`,
-                }}
-              >
-                <BrandLogoGlow settings={settings}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={previewSrc}
-                    alt=""
-                    style={{ height: settings.height }}
-                    className="w-auto object-contain"
-                  />
-                </BrandLogoGlow>
-              </div>
-              <div className="ml-auto flex gap-3 text-xs text-white/80">
-                <span>Home</span>
-                <span>Tours</span>
-                <span>About</span>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={handleSave} disabled={saving}>
-            {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-            Save logo settings
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setSettings({ ...DEFAULT_BRAND_LOGO_SETTINGS })}
-            disabled={saving}
-          >
-            <RotateCcw className="size-4" />
-            Reset to standout defaults
-          </Button>
         </div>
+
+        {/* Desktop: fixed preview column (does not scroll) */}
+        <aside className="hidden min-h-0 overflow-y-auto lg:block">
+          {previewPanel}
+        </aside>
       </div>
 
       <MediaPickerModal
