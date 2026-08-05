@@ -244,15 +244,16 @@
   padding: 0.05em 0.15em;
 }
 
-/* Soft LED pulse behind the public nav logo (independent of nav chrome) */
+/* Soft LED pulse behind the public nav logo (independent of nav chrome).
+   Scale/opacity only — position is handled by the glow wrapper so CRM offsets stay stable. */
 @keyframes logo-led-pulse {
   0%,
   100% {
     opacity: 0.82;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.06);
+    transform: scale(1.06);
   }
 }

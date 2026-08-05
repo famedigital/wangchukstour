@@ -26,6 +26,9 @@ export const DEFAULT_LOGO_GLOW_COLOR = '#fff6e0'
 export const DEFAULT_LOGO_GLOW_COLOR_END = '#c4a35a'
 export const DEFAULT_LOGO_GLOW_INTENSITY = 65
 export const DEFAULT_LOGO_GLOW_GRADIENT_SPREAD = 55
+/** Glow position relative to logo center (px). */
+export const DEFAULT_LOGO_GLOW_OFFSET_X = 0
+export const DEFAULT_LOGO_GLOW_OFFSET_Y = 0
 
 export type BrandLogoGlowShape = 'circle' | 'oval'
 
@@ -51,6 +54,10 @@ export type BrandLogoSettings = {
   glowGradientSpread: number
   /** Glow strength 0–100. */
   glowIntensity: number
+  /** LED glow horizontal nudge vs logo center (px). */
+  glowOffsetX: number
+  /** LED glow vertical nudge vs logo center (px). */
+  glowOffsetY: number
 }
 
 export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
@@ -65,6 +72,8 @@ export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   glowColorEnd: DEFAULT_LOGO_GLOW_COLOR_END,
   glowGradientSpread: DEFAULT_LOGO_GLOW_GRADIENT_SPREAD,
   glowIntensity: DEFAULT_LOGO_GLOW_INTENSITY,
+  glowOffsetX: DEFAULT_LOGO_GLOW_OFFSET_X,
+  glowOffsetY: DEFAULT_LOGO_GLOW_OFFSET_Y,
 }
 
 function asNumber(value: unknown, fallback: number): number {
@@ -130,6 +139,14 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
     glowIntensity: Math.max(
       0,
       Math.min(100, asNumber(obj.glowIntensity ?? obj.ledIntensity, DEFAULT_LOGO_GLOW_INTENSITY))
+    ),
+    glowOffsetX: Math.max(
+      -120,
+      Math.min(120, asNumber(obj.glowOffsetX ?? obj.ledOffsetX, DEFAULT_LOGO_GLOW_OFFSET_X))
+    ),
+    glowOffsetY: Math.max(
+      -120,
+      Math.min(120, asNumber(obj.glowOffsetY ?? obj.ledOffsetY, DEFAULT_LOGO_GLOW_OFFSET_Y))
     ),
   }
 }

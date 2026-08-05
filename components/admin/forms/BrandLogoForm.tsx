@@ -332,6 +332,27 @@ export function BrandLogoForm() {
             />
 
             <SliderField
+              id="logo-glow-offset-x"
+              label="Glow horizontal position"
+              value={settings.glowOffsetX}
+              min={-80}
+              max={80}
+              hint="Nudge LED left ← → right (relative to logo)"
+              formatValue={(n) => `${n}px`}
+              onChange={(glowOffsetX) => setSettings((s) => ({ ...s, glowOffsetX }))}
+            />
+            <SliderField
+              id="logo-glow-offset-y"
+              label="Glow vertical position"
+              value={settings.glowOffsetY}
+              min={-80}
+              max={80}
+              hint="Nudge LED up ← → down (relative to logo)"
+              formatValue={(n) => `${n}px`}
+              onChange={(glowOffsetY) => setSettings((s) => ({ ...s, glowOffsetY }))}
+            />
+
+            <SliderField
               id="logo-glow-gradient-spread"
               label="Gradient spread"
               value={settings.glowGradientSpread}
