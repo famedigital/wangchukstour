@@ -4,12 +4,20 @@ import {
   DEFAULT_COMPANY_TAGLINE,
   normalizeCompanyName,
 } from '@/lib/brand-defaults'
+import {
+  DEFAULT_BRAND_LOGO_SETTINGS,
+  normalizeBrandLogoSettings,
+  type BrandLogoSettings,
+} from '@/lib/brand-logo'
 
 export {
   DEFAULT_COMPANY_NAME,
   DEFAULT_COMPANY_TAGLINE,
   normalizeCompanyName,
 } from '@/lib/brand-defaults'
+
+export type { BrandLogoSettings }
+export { DEFAULT_BRAND_LOGO_SETTINGS, normalizeBrandLogoSettings } from '@/lib/brand-logo'
 
 function asCleanName(value: unknown): string | null {
   if (typeof value !== 'string') return null
@@ -149,9 +157,31 @@ export async function getCompanyTagline(): Promise<string> {
 export type BrandInfo = {
   name: string
   tagline: string
+  logo: BrandLogoSettings
+}
+
+export async function getBrandLogoSettings(): Promise<BrandLogoSettings> {
+  try {
+    const supabase = createAdminClient()
+    const { data } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'brand_logo')
+      .maybeSingle()
+
+    if (!data?.value) return { ...DEFAULT_BRAND_LOGO_SETTINGS }
+    return normalizeBrandLogoSettings(data.value)
+  } catch (err) {
+    console.error('[getBrandLogoSettings]', err)
+    return { ...DEFAULT_BRAND_LOGO_SETTINGS }
+  }
 }
 
 export async function getBrand(): Promise<BrandInfo> {
-  const [name, tagline] = await Promise.all([getCompanyName(), getCompanyTagline()])
-  return { name, tagline }
+  const [name, tagline, logo] = await Promise.all([
+    getCompanyName(),
+    getCompanyTagline(),
+    getBrandLogoSettings(),
+  ])
+  return { name, tagline, logo }
 }

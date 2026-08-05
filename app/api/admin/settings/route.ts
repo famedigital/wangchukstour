@@ -254,6 +254,11 @@ export async function POST(request: NextRequest) {
       revalidatePath('/', 'layout');
     }
 
+    if (key === 'brand_logo') {
+      revalidatePath('/');
+      revalidatePath('/', 'layout');
+    }
+
     return NextResponse.json(result);
   } catch (error) {
     console.error('Settings update error:', error);
