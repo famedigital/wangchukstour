@@ -9,6 +9,11 @@ import {
   normalizeBrandLogoSettings,
   type BrandLogoSettings,
 } from '@/lib/brand-logo'
+import {
+  DEFAULT_MOBILE_NAV_SETTINGS,
+  normalizeMobileNavSettings,
+  type MobileNavSettings,
+} from '@/lib/mobile-nav'
 
 export {
   DEFAULT_COMPANY_NAME,
@@ -18,6 +23,8 @@ export {
 
 export type { BrandLogoSettings }
 export { DEFAULT_BRAND_LOGO_SETTINGS, normalizeBrandLogoSettings } from '@/lib/brand-logo'
+export type { MobileNavSettings }
+export { DEFAULT_MOBILE_NAV_SETTINGS, normalizeMobileNavSettings } from '@/lib/mobile-nav'
 
 function asCleanName(value: unknown): string | null {
   if (typeof value !== 'string') return null
@@ -158,6 +165,7 @@ export type BrandInfo = {
   name: string
   tagline: string
   logo: BrandLogoSettings
+  mobileNav: MobileNavSettings
 }
 
 export async function getBrandLogoSettings(): Promise<BrandLogoSettings> {
@@ -177,11 +185,29 @@ export async function getBrandLogoSettings(): Promise<BrandLogoSettings> {
   }
 }
 
+export async function getMobileNavSettings(): Promise<MobileNavSettings> {
+  try {
+    const supabase = createAdminClient()
+    const { data } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'mobile_nav')
+      .maybeSingle()
+
+    if (!data?.value) return { ...DEFAULT_MOBILE_NAV_SETTINGS }
+    return normalizeMobileNavSettings(data.value)
+  } catch (err) {
+    console.error('[getMobileNavSettings]', err)
+    return { ...DEFAULT_MOBILE_NAV_SETTINGS }
+  }
+}
+
 export async function getBrand(): Promise<BrandInfo> {
-  const [name, tagline, logo] = await Promise.all([
+  const [name, tagline, logo, mobileNav] = await Promise.all([
     getCompanyName(),
     getCompanyTagline(),
     getBrandLogoSettings(),
+    getMobileNavSettings(),
   ])
-  return { name, tagline, logo }
+  return { name, tagline, logo, mobileNav }
 }

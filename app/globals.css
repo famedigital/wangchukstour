@@ -188,6 +188,11 @@
     }
   }
 
+  /* Top burger mobile nav: no bottom app-bar padding */
+  html[data-mobile-nav='top'] .safe-bottom-padding {
+    padding-bottom: 0;
+  }
+
   .container {
     width: 100%;
     max-width: 1280px;

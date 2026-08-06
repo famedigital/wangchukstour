@@ -24,6 +24,7 @@ import {
   PanelLeftClose,
   PanelLeft,
   BookOpen,
+  Smartphone,
 } from 'lucide-react';
 import type { AdminUser } from '@/lib/auth/rbac';
 import { Button } from '@/components/ui/button';
@@ -104,6 +105,7 @@ const navigationSections: { title: string; items: NavItem[] }[] = [
         children: [
           { id: 'general', label: 'Contact & general', icon: Settings, href: '/admin/settings/general' },
           { id: 'logo', label: 'Logo & position', icon: Image, href: '/admin/settings/logo' },
+          { id: 'mobile-nav', label: 'Mobile menu', icon: Smartphone, href: '/admin/settings/mobile-nav' },
           { id: 'site', label: 'About page', icon: Home, href: '/admin/settings/site' },
           { id: 'privacy', label: 'Privacy Policy', icon: FileText, href: '/admin/settings/privacy' },
           { id: 'terms', label: 'Terms & Conditions', icon: FileText, href: '/admin/settings/terms' },
