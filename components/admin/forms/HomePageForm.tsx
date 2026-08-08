@@ -51,7 +51,7 @@ export function HomePageForm() {
           content,
           metadata: {
             seoTitle: 'Homepage',
-            seoDescription: 'Homepage sections including The Wangchuks Difference',
+            seoDescription: 'Homepage sections including Quick answers and The Wangchuks Difference',
           },
         }),
       })
@@ -113,6 +113,40 @@ export function HomePageForm() {
     }))
   }
 
+  const updateQuickAnswer = (index: number, field: 'q' | 'a', value: string) => {
+    setContent((prev) => {
+      const items = [...prev.quickAnswers.items]
+      items[index] = { ...items[index], [field]: value }
+      return {
+        ...prev,
+        quickAnswers: { ...prev.quickAnswers, items },
+      }
+    })
+  }
+
+  const addQuickAnswer = () => {
+    setContent((prev) => ({
+      ...prev,
+      quickAnswers: {
+        ...prev.quickAnswers,
+        items: [
+          ...prev.quickAnswers.items,
+          { q: 'New question?', a: 'Short clear answer in one or two lines.' },
+        ],
+      },
+    }))
+  }
+
+  const removeQuickAnswer = (index: number) => {
+    setContent((prev) => ({
+      ...prev,
+      quickAnswers: {
+        ...prev.quickAnswers,
+        items: prev.quickAnswers.items.filter((_, i) => i !== index),
+      },
+    }))
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-muted-foreground">
@@ -136,6 +170,78 @@ export function HomePageForm() {
           Save changes
         </Button>
       </div>
+
+      <Card>
+        <CardContent className="space-y-4 p-6">
+          <div>
+            <h3 className="font-medium">Quick answers</h3>
+            <p className="text-sm text-muted-foreground">
+              Brief Q&amp;A strip directly under the hero. Keep questions short and answers to 1–2
+              lines.
+            </p>
+          </div>
+          <FormField
+            label="Section title"
+            value={content.quickAnswers.title}
+            onChange={(e) =>
+              setContent((prev) => ({
+                ...prev,
+                quickAnswers: { ...prev.quickAnswers, title: e.target.value },
+              }))
+            }
+          />
+          <FormTextarea
+            label="Subtitle"
+            value={content.quickAnswers.subtitle}
+            onChange={(e) =>
+              setContent((prev) => ({
+                ...prev,
+                quickAnswers: { ...prev.quickAnswers, subtitle: e.target.value },
+              }))
+            }
+            rows={2}
+          />
+
+          <div className="space-y-4 pt-2">
+            {content.quickAnswers.items.map((item, index) => (
+              <div
+                key={index}
+                className="space-y-3 rounded-lg border border-border bg-muted/20 p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium">Answer {index + 1}</p>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeQuickAnswer(index)}
+                    disabled={content.quickAnswers.items.length <= 1}
+                  >
+                    <Trash2 className="size-4" />
+                    Remove
+                  </Button>
+                </div>
+                <FormField
+                  label="Question (keep brief)"
+                  value={item.q}
+                  onChange={(e) => updateQuickAnswer(index, 'q', e.target.value)}
+                />
+                <FormTextarea
+                  label="Answer"
+                  value={item.a}
+                  onChange={(e) => updateQuickAnswer(index, 'a', e.target.value)}
+                  rows={2}
+                />
+              </div>
+            ))}
+          </div>
+
+          <Button type="button" variant="outline" onClick={addQuickAnswer}>
+            <Plus className="size-4" />
+            Add answer
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="space-y-4 p-6">

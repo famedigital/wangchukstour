@@ -10,6 +10,7 @@ import { TestimonialsSection } from '@/components/public/TestimonialsSection';
 // Force dynamic rendering for this page since it uses cookies
 export const dynamic = 'force-dynamic';
 import { DifferentiatorsSection } from '@/components/public/DifferentiatorsSection';
+import { QuickAnswersSection } from '@/components/public/QuickAnswersSection';
 import { TourCards } from '@/components/public/TourCards';
 import { CTASection } from '@/components/public/CTASection';
 import { ArrowRight } from 'lucide-react';
@@ -89,6 +90,8 @@ export default async function HomePage() {
       <Navigation />
 
       <HeroSlideshow slides={heroSlides} autoPlay={true} interval={6000} />
+
+      <QuickAnswersSection content={homeContent.quickAnswers} />
 
       {/* Featured tours */}
       <section className="relative bg-muted py-20 md:py-28">
