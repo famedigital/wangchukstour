@@ -28,6 +28,31 @@ function digitsPhone(phone: string): string {
   return phone.replace(/[^\d]/g, '')
 }
 
+/** In-memory short-window dedupe so double form submits don't send two WhatsApps. */
+const RECENT_WA_SENDS = new Map<string, number>()
+const WA_DEDUPE_WINDOW_MS = 60_000
+
+function simpleHash(text: string): string {
+  let h = 0
+  for (let i = 0; i < text.length; i++) {
+    h = (Math.imul(31, h) + text.charCodeAt(i)) | 0
+  }
+  return String(h)
+}
+
+function wasRecentlySent(key: string): boolean {
+  const now = Date.now()
+  for (const [k, ts] of RECENT_WA_SENDS) {
+    if (now - ts > WA_DEDUPE_WINDOW_MS) RECENT_WA_SENDS.delete(k)
+  }
+  const prev = RECENT_WA_SENDS.get(key)
+  return prev != null && now - prev < WA_DEDUPE_WINDOW_MS
+}
+
+function markSent(key: string): void {
+  RECENT_WA_SENDS.set(key, Date.now())
+}
+
 function getSiteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL ||
@@ -174,25 +199,36 @@ async function sendWhatsAppViaWebhook(
 async function sendWhatsAppAlert(
   toPhone: string,
   text: string
-): Promise<{ sent: boolean; provider?: string; error?: string }> {
+): Promise<{ sent: boolean; provider?: string; error?: string; deduped?: boolean }> {
+  const phone = digitsPhone(toPhone)
+  const dedupeKey = `${phone}:${simpleHash(text)}`
+  if (wasRecentlySent(dedupeKey)) {
+    console.info('[crm-alert:whatsapp] skipped duplicate within window')
+    return { sent: true, provider: 'dedupe', deduped: true }
+  }
+
   // Prefer Twilio → CallMeBot → webhook
+  let result: { sent: boolean; provider?: string; error?: string }
+
   if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM) {
     const r = await sendWhatsAppViaTwilio(toPhone, text)
-    return { sent: r.ok, provider: 'twilio', error: r.error }
-  }
-  if (process.env.CALLMEBOT_APIKEY) {
+    result = { sent: r.ok, provider: 'twilio', error: r.error }
+  } else if (process.env.CALLMEBOT_APIKEY) {
     const r = await sendWhatsAppViaCallMeBot(toPhone, text)
-    return { sent: r.ok, provider: 'callmebot', error: r.error }
-  }
-  if (process.env.WHATSAPP_ALERT_WEBHOOK_URL) {
+    result = { sent: r.ok, provider: 'callmebot', error: r.error }
+  } else if (process.env.WHATSAPP_ALERT_WEBHOOK_URL) {
     const r = await sendWhatsAppViaWebhook(toPhone, text)
-    return { sent: r.ok, provider: 'webhook', error: r.error }
+    result = { sent: r.ok, provider: 'webhook', error: r.error }
+  } else {
+    return {
+      sent: false,
+      error:
+        'No WhatsApp provider configured. Set TWILIO_* or CALLMEBOT_APIKEY or WHATSAPP_ALERT_WEBHOOK_URL.',
+    }
   }
-  return {
-    sent: false,
-    error:
-      'No WhatsApp provider configured. Set TWILIO_* or CALLMEBOT_APIKEY or WHATSAPP_ALERT_WEBHOOK_URL.',
-  }
+
+  if (result.sent) markSent(dedupeKey)
+  return result
 }
 
 /**
