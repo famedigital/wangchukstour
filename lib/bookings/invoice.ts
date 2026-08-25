@@ -27,9 +27,9 @@ export type InvoiceBooking = {
 const COMPANY_DEFAULTS = {
   name: DEFAULT_COMPANY_NAME,
   tagline: DEFAULT_COMPANY_TAGLINE,
-  email: 'info@wangchuktour.com',
-  phone: '+975 17643416',
-  address: 'Thimphu, Bhutan',
+  email: 'sangayrho@gmail.com / nwangchuk@gmail.com',
+  phone: '+97577889283 / +97517645738',
+  address: 'Changangkha, Thimphu, Bhutan',
 };
 
 export type InvoiceCompany = Partial<typeof COMPANY_DEFAULTS>;

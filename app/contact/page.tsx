@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getContactPageContent } from '@/lib/content/get-contact';
-import { phoneToTelHref, whatsappToHref } from '@/lib/content/contact';
+import { emailToMailtoHref, phoneToTelHref, whatsappToHref } from '@/lib/content/contact';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -36,7 +36,7 @@ export default async function ContactPage() {
       icon: Mail,
       title: 'Email',
       detail: info.email,
-      href: `mailto:${info.email}`,
+      href: emailToMailtoHref(info.email),
       note: 'We reply within 24 hours',
     },
     {

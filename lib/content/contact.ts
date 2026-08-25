@@ -30,10 +30,10 @@ export type ContactContent = {
 }
 
 export const CONTACT_INFO_DEFAULTS: ContactInfo = {
-  email: 'info@wangchuktour.com',
-  phone: '+975 17643416',
-  address: 'Thimphu, Bhutan',
-  whatsapp: '+97517643416',
+  email: 'sangayrho@gmail.com / nwangchuk@gmail.com',
+  phone: '+97577889283 / +97517645738',
+  address: 'Changangkha, Thimphu, Bhutan',
+  whatsapp: '+97577889283 / +97517645738',
 }
 
 export const CONTACT_AUTO_REPLY_DEFAULTS: ContactAutoReply = {
@@ -145,6 +145,27 @@ export function parsePrimaryPhoneDigits(value?: string | null): string {
 export function phoneToTelHref(phone: string): string {
   const digits = parsePrimaryPhoneDigits(phone)
   return digits ? `tel:+${digits}` : 'tel:'
+}
+
+/** First email from a CRM field that may list several (e.g. "a@x.com / b@y.com"). */
+export function parsePrimaryEmail(value?: string | null): string {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  const parts = raw
+    .split(/[/|,;]+|\bor\b|\band\b/i)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  for (const part of parts) {
+    const match = part.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)
+    if (match) return match[0]
+  }
+  return ''
+}
+
+/** Build a mailto: href (uses first email if several). */
+export function emailToMailtoHref(email?: string | null): string {
+  const primary = parsePrimaryEmail(email)
+  return primary ? `mailto:${primary}` : 'mailto:'
 }
 
 /**

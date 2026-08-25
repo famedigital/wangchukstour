@@ -116,9 +116,9 @@ We never sell your personal information to third parties.`,
       title: 'Contact Us',
       body: `For privacy concerns or requests, please contact us at:
 
-Email: info@wangchuktour.com
-Phone: +975 17643416
-Address: Thimphu, Bhutan`,
+Email: {email}
+Phone: {phone}
+Address: {address}`,
     },
   ],
   cta: {
@@ -164,9 +164,9 @@ export const TERMS_DEFAULTS: LegalPageContent = {
       title: 'Contact Us',
       body: `For questions about these Terms & Conditions, please contact us at:
 
-Email: info@wangchuktour.com
-Phone: +975 17643416
-Address: Thimphu, Bhutan`,
+Email: {email}
+Phone: {phone}
+Address: {address}`,
     },
   ],
   cta: {
@@ -179,12 +179,57 @@ export function applyCompanyPlaceholder(text: string, company: string): string {
   return (text || '').replace(/\{company\}/gi, company)
 }
 
+export type LegalContactPlaceholders = {
+  email: string
+  phone: string
+  address: string
+}
+
+/** Replace {email}/{phone}/{address} and scrub obsolete info@wangchuktour.com leftovers. */
+export function applyContactPlaceholders(
+  text: string,
+  contact: LegalContactPlaceholders
+): string {
+  let out = text || ''
+  out = out.replace(/\{email\}/gi, contact.email)
+  out = out.replace(/\{phone\}/gi, contact.phone)
+  out = out.replace(/\{address\}/gi, contact.address)
+  // Legacy hardcoded public email — never show it once Contact Settings has a real address
+  out = out.replace(/info@wangchuktour\.com/gi, contact.email)
+  return out
+}
+
+export function applyLegalPlaceholders(
+  text: string,
+  company: string,
+  contact?: LegalContactPlaceholders | null
+): string {
+  let out = applyCompanyPlaceholder(text, company)
+  if (contact) out = applyContactPlaceholders(out, contact)
+  return out
+}
+
+/** Apply contact placeholders across every legal section body. */
+export function withContactDetails(
+  content: LegalPageContent,
+  contact: LegalContactPlaceholders
+): LegalPageContent {
+  return {
+    ...content,
+    sections: content.sections.map((section) => ({
+      ...section,
+      body: applyContactPlaceholders(section.body, contact),
+    })),
+  }
+}
+
 /** Split CMS body text into paragraphs and bullet lists for rendering. */
 export function parseLegalBody(
   body: string,
-  company: string
+  company: string,
+  contact?: LegalContactPlaceholders | null
 ): Array<{ type: 'p'; text: string } | { type: 'ul'; items: string[] }> {
-  const resolved = applyCompanyPlaceholder(body, company).trim()
+  const resolved = applyLegalPlaceholders(body, company, contact).trim()
   if (!resolved) return []
 
   const blocks = resolved.split(/\n\s*\n/)

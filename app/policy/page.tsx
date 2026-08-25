@@ -2,8 +2,10 @@ import { Navigation } from '@/components/public/Navigation';
 import { Footer } from '@/components/public/Footer';
 import { MagneticButton } from '@/components/ui/magnetic-button';
 import Link from 'next/link';
+import { getContactPageContent } from '@/lib/content/get-contact';
 
-export default function PolicyPage() {
+export default async function PolicyPage() {
+  const { contactInfo } = await getContactPageContent();
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Navigation />
@@ -142,9 +144,9 @@ export default function PolicyPage() {
                       Our team is happy to assist with any booking-related questions:
                     </p>
                     <div className="mt-4 space-y-2">
-                      <p className="text-gray-700">Email: info@wangchuktour.com</p>
-                      <p className="text-gray-700">Phone: +975 17643416</p>
-                      <p className="text-gray-700">Address: Thimphu, Bhutan</p>
+                      <p className="text-gray-700">Email: {contactInfo.email}</p>
+                      <p className="text-gray-700">Phone: {contactInfo.phone}</p>
+                      <p className="text-gray-700">Address: {contactInfo.address}</p>
                     </div>
                   </div>
                 </div>

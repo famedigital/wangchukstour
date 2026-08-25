@@ -1,8 +1,10 @@
 import { createClient } from '@/utils/supabase/server'
+import { getContactPageContent } from '@/lib/content/get-contact'
 import {
   mergeLegalContent,
   PRIVACY_DEFAULTS,
   TERMS_DEFAULTS,
+  withContactDetails,
   type LegalPageContent,
 } from '@/lib/content/legal'
 
@@ -20,6 +22,7 @@ async function getLegalPageContent(
       .eq('is_active', true)
       .maybeSingle()
 
+    let merged: LegalPageContent
     if (error || !data?.content) {
       const fallback = await supabase
         .from('content_pages')
@@ -29,17 +32,21 @@ async function getLegalPageContent(
         .limit(1)
         .maybeSingle()
 
-      if (fallback.data?.content) {
-        return mergeLegalContent(fallback.data.content, defaults)
-      }
-
-      return mergeLegalContent(null, defaults)
+      merged = mergeLegalContent(fallback.data?.content ?? null, defaults)
+    } else {
+      merged = mergeLegalContent(data.content, defaults)
     }
 
-    return mergeLegalContent(data.content, defaults)
+    const contact = await getContactPageContent()
+    return withContactDetails(merged, contact.contactInfo)
   } catch (err) {
     console.error(`[getLegalPageContent:${pageType}]`, err)
-    return mergeLegalContent(null, defaults)
+    try {
+      const contact = await getContactPageContent()
+      return withContactDetails(mergeLegalContent(null, defaults), contact.contactInfo)
+    } catch {
+      return mergeLegalContent(null, defaults)
+    }
   }
 }
 

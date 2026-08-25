@@ -672,7 +672,7 @@ export function AdminDocumentation() {
             </CardHeader>
             <CardContent className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
               <p>
-                Public site contact: <span className="text-foreground">info@wangchuktour.com</span>
+                Public site contact: <span className="text-foreground">sangayrho@gmail.com / nwangchuk@gmail.com</span>
               </p>
               <p>
                 WhatsApp (site): <span className="text-foreground">+975 17 643 416</span>

@@ -1,15 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { mergeAboutContent } from '@/lib/content/about';
-import { CONTACT_DEFAULTS, mergeContactContent } from '@/lib/content/contact';
-import { HOME_DEFAULTS, mergeHomeContent } from '@/lib/content/home';
+import {
+  CONTACT_DEFAULTS,
+  CONTACT_INFO_DEFAULTS,
+  mergeContactContent,
+} from '@/lib/content/contact';
+import { mergeHomeContent } from '@/lib/content/home';
 import {
   mergeLegalContent,
   PRIVACY_DEFAULTS,
   TERMS_DEFAULTS,
+  withContactDetails,
 } from '@/lib/content/legal';
 
 export const dynamic = 'force-dynamic';
+
+async function resolveContactInfo(supabase: Awaited<ReturnType<typeof createClient>> | null) {
+  if (!supabase) return CONTACT_INFO_DEFAULTS;
+  try {
+    let { data, error } = await supabase
+      .from('content_pages')
+      .select('content')
+      .eq('page_type', 'contact')
+      .eq('is_active', true)
+      .maybeSingle();
+
+    if (error || !data?.content) {
+      const fallback = await supabase
+        .from('content_pages')
+        .select('content')
+        .eq('page_type', 'contact')
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      data = fallback.data;
+    }
+
+    return mergeContactContent(data?.content ?? null).contactInfo;
+  } catch {
+    return CONTACT_INFO_DEFAULTS;
+  }
+}
 
 // GET /api/content - Public endpoint to fetch active page content
 export async function GET(request: NextRequest) {
@@ -26,8 +58,9 @@ export async function GET(request: NextRequest) {
       supabase = await createClient();
     } catch (error) {
       console.error('Supabase connection error, using default content:', error);
+      const content = await normalizePublicContent(pageType, null, null);
       return NextResponse.json({
-        content: normalizePublicContent(pageType, null),
+        content,
         metadata: {},
       });
     }
@@ -57,15 +90,17 @@ export async function GET(request: NextRequest) {
 
     if (error || !data?.content) {
       console.log('No CMS content found, using defaults:', error?.message);
+      const content = await normalizePublicContent(pageType, null, supabase);
       return NextResponse.json({
-        content: normalizePublicContent(pageType, null),
+        content,
         metadata: {},
       });
     }
 
+    const content = await normalizePublicContent(pageType, data.content, supabase);
     return NextResponse.json(
       {
-        content: normalizePublicContent(pageType, data.content),
+        content,
         metadata: data.metadata || {},
       },
       {
@@ -80,7 +115,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
-function normalizePublicContent(pageType: string, raw: unknown) {
+async function normalizePublicContent(
+  pageType: string,
+  raw: unknown,
+  supabase: Awaited<ReturnType<typeof createClient>> | null
+) {
   if (pageType === 'about') {
     return mergeAboutContent(raw);
   }
@@ -90,11 +129,10 @@ function normalizePublicContent(pageType: string, raw: unknown) {
   if (pageType === 'home') {
     return mergeHomeContent(raw);
   }
-  if (pageType === 'privacy') {
-    return mergeLegalContent(raw, PRIVACY_DEFAULTS);
-  }
-  if (pageType === 'terms') {
-    return mergeLegalContent(raw, TERMS_DEFAULTS);
+  if (pageType === 'privacy' || pageType === 'terms') {
+    const defaults = pageType === 'privacy' ? PRIVACY_DEFAULTS : TERMS_DEFAULTS;
+    const contact = await resolveContactInfo(supabase);
+    return withContactDetails(mergeLegalContent(raw, defaults), contact);
   }
   return raw || getDefaultContent(pageType);
 }
@@ -119,8 +157,8 @@ function getDefaultContent(pageType: string) {
         requiredFields: ['name', 'email', 'message'],
       },
     },
-    privacy: mergeLegalContent(null, PRIVACY_DEFAULTS),
-    terms: mergeLegalContent(null, TERMS_DEFAULTS),
+    privacy: withContactDetails(mergeLegalContent(null, PRIVACY_DEFAULTS), CONTACT_INFO_DEFAULTS),
+    terms: withContactDetails(mergeLegalContent(null, TERMS_DEFAULTS), CONTACT_INFO_DEFAULTS),
     faq: {
       hero: {
         title: 'Frequently Asked Questions',
