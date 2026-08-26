@@ -247,7 +247,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                   <BrandLogo
                     height={mobileLogoHeight}
                     priority
-                    variant="light"
+                    variant={navSolid || mobileMenuOpen ? 'dark' : 'light'}
                     className="w-auto"
                     style={{ height: mobileLogoHeight }}
                   />
