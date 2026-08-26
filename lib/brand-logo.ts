@@ -4,11 +4,15 @@ import type { CSSProperties } from 'react'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url'
 
 export const BRAND_LOGO_CLOUD_NAME = 'hckgrdeh'
-export const BRAND_LOGO_VERSION = 'v1782962660'
-export const BRAND_LOGO_PUBLIC_ID = 'wangchukstlogo_usxclz'
+/** White 3D wordmark with soft black shadow — readable on any hero/nav background. */
+export const BRAND_LOGO_VERSION = 'v1787736897'
+export const BRAND_LOGO_PUBLIC_ID = 'wangchuks-logo-white-3d'
 
 /** Intrinsic aspect ratio of the uploaded PNG (width / height). */
-export const BRAND_LOGO_ASPECT = 859 / 529
+export const BRAND_LOGO_ASPECT = 987 / 621
+
+/** Local fallback (same asset, checked into /public). */
+export const BRAND_LOGO_LOCAL_PATH = '/brand/wangchuks-logo-white-3d.png'
 
 export const DEFAULT_NAV_LOGO_HEIGHT = 68
 export const DEFAULT_LOGO_OFFSET_X = 0
@@ -70,28 +74,29 @@ export type BrandLogoSettings = {
 
 export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   url: '',
-  publicId: '',
+  publicId: BRAND_LOGO_PUBLIC_ID,
   height: DEFAULT_NAV_LOGO_HEIGHT,
   offsetX: DEFAULT_LOGO_OFFSET_X,
   offsetY: DEFAULT_LOGO_OFFSET_Y,
-  glowEnabled: true,
+  // White wordmark already has a baked black halo — plate off by default
+  glowEnabled: false,
   glowShape: 'oval',
-  bgColor: '#ffffff',
-  bgOpacity: 92,
+  bgColor: '#0c1222',
+  bgOpacity: 55,
   bgMode: 'solid',
-  glowColor: '#fff6e0',
-  glowColorEnd: '#c4a35a',
+  glowColor: '#ffffff',
+  glowColorEnd: '#94a3b8',
   glowGradientSpread: 55,
-  glowIntensity: 70,
+  glowIntensity: 50,
   backdropPadding: 16,
   backdropRadius: 16,
   glowOffsetX: 0,
   glowOffsetY: 0,
-  outerGlowEnabled: true,
-  outerGlowColor: '#c4a35a',
-  outerGlowSize: 22,
-  outerGlowIntensity: 55,
-  shadowEnabled: true,
+  outerGlowEnabled: false,
+  outerGlowColor: '#0c1222',
+  outerGlowSize: 18,
+  outerGlowIntensity: 40,
+  shadowEnabled: false,
   shadowColor: '#0c1222',
   shadowBlur: 18,
   shadowOffsetX: 0,
@@ -149,9 +154,19 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
   const obj = raw as Record<string, unknown>
   const d = DEFAULT_BRAND_LOGO_SETTINGS
 
+  let url = asString(obj.url ?? obj.logoUrl ?? obj.logo_url)
+  let publicId = asString(obj.publicId ?? obj.public_id)
+
+  // Upgrade legacy gold-on-black wordmark to the white 3D standout logo
+  const legacyId = 'wangchukstlogo_usxclz'
+  if (url.includes(legacyId) || publicId === legacyId) {
+    url = ''
+    publicId = BRAND_LOGO_PUBLIC_ID
+  }
+
   return {
-    url: asString(obj.url ?? obj.logoUrl ?? obj.logo_url),
-    publicId: asString(obj.publicId ?? obj.public_id),
+    url,
+    publicId,
     height: clamp(asNumber(obj.height ?? obj.navHeight, d.height), 24, 200),
     offsetX: clamp(asNumber(obj.offsetX ?? obj.horizontal, d.offsetX), -200, 200),
     offsetY: clamp(asNumber(obj.offsetY ?? obj.vertical, d.offsetY), -200, 200),
