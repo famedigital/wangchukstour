@@ -8,8 +8,8 @@ export const BRAND_LOGO_CLOUD_NAME = 'hckgrdeh'
 /** Adaptive variants — light for hero/transparent nav, dark for solid light chrome. */
 export type BrandLogoVariant = 'light' | 'dark'
 
-export const BRAND_LOGO_VERSION_LIGHT = 'v1787741124'
-export const BRAND_LOGO_VERSION_DARK = 'v1787741124'
+export const BRAND_LOGO_VERSION_LIGHT = 'v1787744084'
+export const BRAND_LOGO_VERSION_DARK = 'v1787744085'
 export const BRAND_LOGO_PUBLIC_ID_LIGHT = 'wangchuks-logo-light'
 export const BRAND_LOGO_PUBLIC_ID_DARK = 'wangchuks-logo-dark'
 
@@ -18,16 +18,17 @@ export const BRAND_LOGO_VERSION = BRAND_LOGO_VERSION_LIGHT
 export const BRAND_LOGO_PUBLIC_ID = BRAND_LOGO_PUBLIC_ID_LIGHT
 
 /** Intrinsic aspect ratio of the uploaded PNG (width / height). */
-export const BRAND_LOGO_ASPECT = 947 / 586
+export const BRAND_LOGO_ASPECT = 908 / 562
 
 /** Local fallbacks (checked into /public). */
 export const BRAND_LOGO_LOCAL_PATH_LIGHT = '/brand/wangchuks-logo-light.png'
 export const BRAND_LOGO_LOCAL_PATH_DARK = '/brand/wangchuks-logo-dark.png'
 export const BRAND_LOGO_LOCAL_PATH = BRAND_LOGO_LOCAL_PATH_LIGHT
 
-export const DEFAULT_NAV_LOGO_HEIGHT = 68
+export const DEFAULT_NAV_LOGO_HEIGHT = 56
 export const DEFAULT_LOGO_OFFSET_X = 0
-export const DEFAULT_LOGO_OFFSET_Y = 20
+/** Keep logo inside the nav bar — hanging into heroes caused contrast failures. */
+export const DEFAULT_LOGO_OFFSET_Y = 0
 
 export type BrandLogoGlowShape = 'circle' | 'oval' | 'rounded' | 'pill' | 'square'
 export type BrandLogoBgMode = 'solid' | 'gradient'
@@ -180,7 +181,11 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
     publicId,
     height: clamp(asNumber(obj.height ?? obj.navHeight, d.height), 24, 200),
     offsetX: clamp(asNumber(obj.offsetX ?? obj.horizontal, d.offsetX), -200, 200),
-    offsetY: clamp(asNumber(obj.offsetY ?? obj.vertical, d.offsetY), -200, 200),
+    offsetY: (() => {
+      const n = clamp(asNumber(obj.offsetY ?? obj.vertical, d.offsetY), -200, 200)
+      // Legacy hang (20px) put the mark half into the hero and broke contrast
+      return n === 20 ? 0 : n
+    })(),
     // Keep logo background fully transparent — do not add plate/glow/CSS shadow
     glowEnabled: false,
     glowShape: asGlowShape(obj.glowShape ?? obj.shape),
@@ -338,7 +343,7 @@ function cloudinaryLogoUrl(
   dpr = 2
 ): string {
   const h = Math.max(1, Math.round(displayHeightPx * dpr))
-  const transform = [`c_fit`, `h_${h}`, `q_auto:best`, `f_png`, `e_sharpen:50`].join(',')
+  const transform = [`c_fit`, `h_${h}`, `q_auto:best`, `f_png`].join(',')
   return `https://res.cloudinary.com/${BRAND_LOGO_CLOUD_NAME}/image/upload/${transform}/${version}/${publicId}.png`
 }
 
