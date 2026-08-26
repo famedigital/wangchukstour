@@ -28,7 +28,9 @@ type BrandLogoProps = {
 };
 
 /**
- * Site logo — adaptive light/dark defaults, or CRM custom URL when set.
+ * Site logo — default is the universal light mark (white + black outline)
+ * which stays readable on light and dark backgrounds. Pass variant="dark"
+ * for charcoal on light admin surfaces. Custom CRM URL overrides both.
  */
 export function BrandLogo({
   height = 48,

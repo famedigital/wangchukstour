@@ -135,7 +135,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
               <BrandLogo
                 height={logoHeight}
                 priority
-                variant={navSolid ? 'dark' : 'light'}
+                variant="light"
                 className="w-auto transition-opacity duration-300 group-hover:opacity-90"
                 style={{ height: logoHeight }}
               />
@@ -247,7 +247,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                   <BrandLogo
                     height={mobileLogoHeight}
                     priority
-                    variant={navSolid || mobileMenuOpen ? 'dark' : 'light'}
+                    variant="light"
                     className="w-auto"
                     style={{ height: mobileLogoHeight }}
                   />
