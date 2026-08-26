@@ -135,7 +135,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
               <BrandLogo
                 height={logoHeight}
                 priority
-                className="w-auto drop-shadow-md transition-opacity duration-300 group-hover:opacity-90"
+                className="w-auto transition-opacity duration-300 group-hover:opacity-90"
                 style={{ height: logoHeight }}
               />
             </BrandLogoGlow>
@@ -246,7 +246,7 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                   <BrandLogo
                     height={mobileLogoHeight}
                     priority
-                    className="w-auto drop-shadow-md"
+                    className="w-auto"
                     style={{ height: mobileLogoHeight }}
                   />
                 </span>

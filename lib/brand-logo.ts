@@ -4,12 +4,12 @@ import type { CSSProperties } from 'react'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url'
 
 export const BRAND_LOGO_CLOUD_NAME = 'hckgrdeh'
-/** White 3D wordmark with soft black shadow — readable on any hero/nav background. */
-export const BRAND_LOGO_VERSION = 'v1787736897'
+/** White wordmark on transparent background (no plate / halo). */
+export const BRAND_LOGO_VERSION = 'v1787737848'
 export const BRAND_LOGO_PUBLIC_ID = 'wangchuks-logo-white-3d'
 
 /** Intrinsic aspect ratio of the uploaded PNG (width / height). */
-export const BRAND_LOGO_ASPECT = 987 / 621
+export const BRAND_LOGO_ASPECT = 801 / 490
 
 /** Local fallback (same asset, checked into /public). */
 export const BRAND_LOGO_LOCAL_PATH = '/brand/wangchuks-logo-white-3d.png'
@@ -78,30 +78,30 @@ export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   height: DEFAULT_NAV_LOGO_HEIGHT,
   offsetX: DEFAULT_LOGO_OFFSET_X,
   offsetY: DEFAULT_LOGO_OFFSET_Y,
-  // White wordmark already has a baked black halo — plate off by default
+  // White wordmark is transparent — never add plate/glow/shadow wrappers by default
   glowEnabled: false,
   glowShape: 'oval',
   bgColor: '#0c1222',
-  bgOpacity: 55,
+  bgOpacity: 0,
   bgMode: 'solid',
   glowColor: '#ffffff',
   glowColorEnd: '#94a3b8',
   glowGradientSpread: 55,
-  glowIntensity: 50,
-  backdropPadding: 16,
+  glowIntensity: 0,
+  backdropPadding: 0,
   backdropRadius: 16,
   glowOffsetX: 0,
   glowOffsetY: 0,
   outerGlowEnabled: false,
   outerGlowColor: '#0c1222',
-  outerGlowSize: 18,
-  outerGlowIntensity: 40,
+  outerGlowSize: 0,
+  outerGlowIntensity: 0,
   shadowEnabled: false,
   shadowColor: '#0c1222',
-  shadowBlur: 18,
+  shadowBlur: 0,
   shadowOffsetX: 0,
-  shadowOffsetY: 8,
-  shadowOpacity: 40,
+  shadowOffsetY: 0,
+  shadowOpacity: 0,
   pulseEnabled: false,
 }
 
@@ -157,7 +157,7 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
   let url = asString(obj.url ?? obj.logoUrl ?? obj.logo_url)
   let publicId = asString(obj.publicId ?? obj.public_id)
 
-  // Upgrade legacy gold-on-black wordmark to the white 3D standout logo
+  // Upgrade legacy gold-on-black wordmark to the white transparent logo
   const legacyId = 'wangchukstlogo_usxclz'
   if (url.includes(legacyId) || publicId === legacyId) {
     url = ''
@@ -170,30 +170,31 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
     height: clamp(asNumber(obj.height ?? obj.navHeight, d.height), 24, 200),
     offsetX: clamp(asNumber(obj.offsetX ?? obj.horizontal, d.offsetX), -200, 200),
     offsetY: clamp(asNumber(obj.offsetY ?? obj.vertical, d.offsetY), -200, 200),
-    glowEnabled: asBool(obj.glowEnabled, d.glowEnabled),
+    // Keep logo background fully transparent — do not add plate/glow/CSS shadow
+    glowEnabled: false,
     glowShape: asGlowShape(obj.glowShape ?? obj.shape),
     bgColor: asHexColor(obj.bgColor ?? obj.fillColor ?? obj.glowColor, d.bgColor),
-    bgOpacity: clamp(asNumber(obj.bgOpacity ?? obj.fillOpacity, d.bgOpacity), 0, 100),
+    bgOpacity: 0,
     bgMode: asBgMode(obj.bgMode ?? obj.fillMode),
     glowColor: asHexColor(obj.glowColor ?? obj.ledColor, d.glowColor),
     glowColorEnd: asHexColor(obj.glowColorEnd ?? obj.glowGradientEnd, d.glowColorEnd),
     glowGradientSpread: clamp(asNumber(obj.glowGradientSpread ?? obj.gradientSpread, d.glowGradientSpread), 0, 100),
-    glowIntensity: clamp(asNumber(obj.glowIntensity ?? obj.ledIntensity, d.glowIntensity), 0, 100),
-    backdropPadding: clamp(asNumber(obj.backdropPadding ?? obj.padding, d.backdropPadding), 0, 64),
+    glowIntensity: 0,
+    backdropPadding: 0,
     backdropRadius: clamp(asNumber(obj.backdropRadius ?? obj.radius, d.backdropRadius), 0, 80),
     glowOffsetX: clamp(asNumber(obj.glowOffsetX ?? obj.ledOffsetX, d.glowOffsetX), -120, 120),
     glowOffsetY: clamp(asNumber(obj.glowOffsetY ?? obj.ledOffsetY, d.glowOffsetY), -120, 120),
-    outerGlowEnabled: asBool(obj.outerGlowEnabled, d.outerGlowEnabled),
+    outerGlowEnabled: false,
     outerGlowColor: asHexColor(obj.outerGlowColor, d.outerGlowColor),
-    outerGlowSize: clamp(asNumber(obj.outerGlowSize, d.outerGlowSize), 0, 80),
-    outerGlowIntensity: clamp(asNumber(obj.outerGlowIntensity, d.outerGlowIntensity), 0, 100),
-    shadowEnabled: asBool(obj.shadowEnabled, d.shadowEnabled),
+    outerGlowSize: 0,
+    outerGlowIntensity: 0,
+    shadowEnabled: false,
     shadowColor: asHexColor(obj.shadowColor, d.shadowColor),
-    shadowBlur: clamp(asNumber(obj.shadowBlur, d.shadowBlur), 0, 60),
-    shadowOffsetX: clamp(asNumber(obj.shadowOffsetX, d.shadowOffsetX), -40, 40),
-    shadowOffsetY: clamp(asNumber(obj.shadowOffsetY, d.shadowOffsetY), -40, 40),
-    shadowOpacity: clamp(asNumber(obj.shadowOpacity, d.shadowOpacity), 0, 100),
-    pulseEnabled: asBool(obj.pulseEnabled, d.pulseEnabled),
+    shadowBlur: 0,
+    shadowOffsetX: 0,
+    shadowOffsetY: 0,
+    shadowOpacity: 0,
+    pulseEnabled: false,
   }
 }
 
