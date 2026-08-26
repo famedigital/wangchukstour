@@ -138,7 +138,8 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                 variant={navSolid ? 'dark' : 'light'}
                 className={cn(
                   'w-auto transition-opacity duration-300 group-hover:opacity-90',
-                  !navSolid && 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]'
+                  !navSolid &&
+                    '[filter:drop-shadow(0_0_1px_rgba(0,0,0,1))_drop-shadow(0_0_2px_rgba(0,0,0,0.95))_drop-shadow(0_2px_6px_rgba(0,0,0,0.75))]'
                 )}
                 style={{ height: logoHeight }}
               />
@@ -253,7 +254,8 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                     variant={navSolid || mobileMenuOpen ? 'dark' : 'light'}
                     className={cn(
                       'w-auto',
-                      !(navSolid || mobileMenuOpen) && 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]'
+                      !(navSolid || mobileMenuOpen) &&
+                        '[filter:drop-shadow(0_0_1px_rgba(0,0,0,1))_drop-shadow(0_0_2px_rgba(0,0,0,0.95))_drop-shadow(0_2px_6px_rgba(0,0,0,0.75))]'
                     )}
                     style={{ height: mobileLogoHeight }}
                   />
