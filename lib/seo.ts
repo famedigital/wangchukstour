@@ -27,7 +27,7 @@ export const DEFAULT_OG_IMAGE =
 
 /** Full wordmark for OG/social; favicon/PWA use /brand/wangchuk-emblem.svg */
 export const SITE_LOGO_URL =
-  'https://res.cloudinary.com/hckgrdeh/image/upload/c_pad,w_512,h_512,b_rgb:0f172a,q_auto:best,f_png,e_sharpen:50/v1782962660/wangchukstlogo_usxclz.png';
+  'https://res.cloudinary.com/hckgrdeh/image/upload/c_pad,w_512,h_512,b_rgb:0f172a,q_auto:best,f_png,e_sharpen:50/v1787736897/wangchuks-logo-white-3d.png'
 
 /**
  * Optimize remote images (esp. Cloudinary) for WhatsApp / OG (≈1200×630).
