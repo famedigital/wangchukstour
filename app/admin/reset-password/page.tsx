@@ -104,7 +104,7 @@ function ResetPasswordForm() {
     <div className="flex min-h-screen items-center justify-center bg-muted p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <BrandLogo height={64} className="mx-auto mb-4 h-16" />
+          <BrandLogo height={64} className="mx-auto mb-4 h-16" variant="dark" />
           <h1 className="font-heading text-2xl font-semibold text-foreground">Set new password</h1>
           {email ? (
             <p className="mt-1 text-sm text-muted-foreground">Account: {email}</p>

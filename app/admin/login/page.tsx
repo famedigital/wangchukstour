@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mb-4 inline-flex items-center justify-center">
-            <BrandLogo height={80} priority className="h-20" />
+            <BrandLogo height={80} priority className="h-20" variant="dark" />
           </div>
           <h1 className="font-heading mb-2 text-3xl font-semibold text-foreground">Admin Login</h1>
           <p className="text-muted-foreground">{brand.name}</p>

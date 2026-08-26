@@ -71,7 +71,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-muted p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <BrandLogo height={64} className="mx-auto mb-4 h-16" />
+          <BrandLogo height={64} className="mx-auto mb-4 h-16" variant="dark" />
           <h1 className="font-heading text-2xl font-semibold text-foreground">Account recovery</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Reset your password or recover your login email
