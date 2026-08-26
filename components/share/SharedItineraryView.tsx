@@ -109,7 +109,7 @@ export function SharedItineraryView({
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-5">
-          <BrandLogo height={40} className="h-10" />
+          <BrandLogo height={40} className="h-10" variant="dark" />
           <div>
             <p className="font-heading text-sm font-semibold">{brand.name}</p>
             <p className="text-xs text-stone-500">

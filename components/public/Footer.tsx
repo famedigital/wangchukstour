@@ -83,7 +83,7 @@ export function Footer() {
         <div className="mb-12 grid grid-cols-1 gap-12 lg:grid-cols-2">
           <div>
             <Link href="/" className="group mb-5 flex items-center gap-3">
-              <BrandLogo height={48} className="h-12" />
+              <BrandLogo height={48} className="h-12" variant="light" />
               <div className="flex flex-col">
                 <span className="font-heading text-lg font-semibold">{brand.name}</span>
                 <span className="text-xs text-secondary-foreground/60">{brand.tagline}</span>

@@ -263,7 +263,7 @@ export function AdminSidebar({
         >
           {!isCollapsed ? (
             <div className="flex min-w-0 items-center gap-2.5 px-1">
-              <BrandLogo height={36} className="h-9 shrink-0" />
+              <BrandLogo height={36} className="h-9 shrink-0" variant="dark" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">Admin</p>
                 <p className="truncate text-xs text-muted-foreground">
@@ -272,7 +272,7 @@ export function AdminSidebar({
               </div>
             </div>
           ) : (
-            <BrandLogo height={32} className="h-8" alt="Logo" />
+            <BrandLogo height={32} className="h-8" alt="Logo" variant="dark" />
           )}
 
           <Button

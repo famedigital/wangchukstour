@@ -4,8 +4,10 @@ import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import {
   BRAND_LOGO_ASPECT,
+  brandLogoUrlForVariant,
   resolveBrandLogoSrc,
   resolveBrandLogoSrcSet,
+  type BrandLogoVariant,
 } from '@/lib/brand-logo';
 import { useCompanyBrand } from '@/hooks/use-company-brand';
 
@@ -16,11 +18,17 @@ type BrandLogoProps = {
   priority?: boolean;
   alt?: string;
   style?: CSSProperties;
+  /**
+   * Adaptive mark:
+   * - light → white + soft halo (hero / transparent nav / dark footer)
+   * - dark → charcoal (solid light nav / admin)
+   * Custom CRM URL overrides both.
+   */
+  variant?: BrandLogoVariant;
 };
 
 /**
- * Site logo — image from CRM when set, otherwise the default Cloudinary asset.
- * Retina-ready sizing so it stays sharp at small nav sizes.
+ * Site logo — adaptive light/dark defaults, or CRM custom URL when set.
  */
 export function BrandLogo({
   height = 48,
@@ -28,27 +36,41 @@ export function BrandLogo({
   priority = false,
   alt,
   style,
+  variant = 'light',
 }: BrandLogoProps) {
   const brand = useCompanyBrand();
   const customUrl = Boolean(brand.logo.url?.trim());
   const width = customUrl ? undefined : Math.round(height * BRAND_LOGO_ASPECT);
-  const src = resolveBrandLogoSrc(brand.logo, height, 2);
-  const srcSet = resolveBrandLogoSrcSet(brand.logo, height);
+  const src = resolveBrandLogoSrc(brand.logo, height, 2, variant);
+  const srcSet = resolveBrandLogoSrcSet(brand.logo, height, variant);
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      srcSet={srcSet}
-      sizes={width ? `${width}px` : `${Math.round(height * 2)}px`}
-      width={width}
-      height={height}
-      alt={alt || brand.name}
-      decoding={priority ? 'sync' : 'async'}
-      fetchPriority={priority ? 'high' : 'auto'}
-      draggable={false}
-      style={style}
-      className={cn('w-auto object-contain', className)}
-    />
+    <>
+      {/* Prefetch opposite variant so solid/transparent nav swaps stay instant */}
+      {priority && !customUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={brandLogoUrlForVariant(variant === 'light' ? 'dark' : 'light', height, 2)}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute h-0 w-0 opacity-0"
+          decoding="async"
+        />
+      ) : null}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        srcSet={srcSet}
+        sizes={width ? `${width}px` : `${Math.round(height * 2)}px`}
+        width={width}
+        height={height}
+        alt={alt || brand.name}
+        decoding={priority ? 'sync' : 'async'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        draggable={false}
+        style={style}
+        className={cn('w-auto object-contain', className)}
+      />
+    </>
   );
 }

@@ -4,15 +4,26 @@ import type { CSSProperties } from 'react'
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url'
 
 export const BRAND_LOGO_CLOUD_NAME = 'hckgrdeh'
-/** White wordmark on transparent background (no plate / halo). */
-export const BRAND_LOGO_VERSION = 'v1787737848'
-export const BRAND_LOGO_PUBLIC_ID = 'wangchuks-logo-white-3d'
+
+/** Adaptive variants — light for hero/transparent nav, dark for solid light chrome. */
+export type BrandLogoVariant = 'light' | 'dark'
+
+export const BRAND_LOGO_VERSION_LIGHT = 'v1787741124'
+export const BRAND_LOGO_VERSION_DARK = 'v1787741124'
+export const BRAND_LOGO_PUBLIC_ID_LIGHT = 'wangchuks-logo-light'
+export const BRAND_LOGO_PUBLIC_ID_DARK = 'wangchuks-logo-dark'
+
+/** @deprecated use LIGHT ids — kept so old links still resolve (points at light) */
+export const BRAND_LOGO_VERSION = BRAND_LOGO_VERSION_LIGHT
+export const BRAND_LOGO_PUBLIC_ID = BRAND_LOGO_PUBLIC_ID_LIGHT
 
 /** Intrinsic aspect ratio of the uploaded PNG (width / height). */
-export const BRAND_LOGO_ASPECT = 801 / 490
+export const BRAND_LOGO_ASPECT = 947 / 586
 
-/** Local fallback (same asset, checked into /public). */
-export const BRAND_LOGO_LOCAL_PATH = '/brand/wangchuks-logo-white-3d.png'
+/** Local fallbacks (checked into /public). */
+export const BRAND_LOGO_LOCAL_PATH_LIGHT = '/brand/wangchuks-logo-light.png'
+export const BRAND_LOGO_LOCAL_PATH_DARK = '/brand/wangchuks-logo-dark.png'
+export const BRAND_LOGO_LOCAL_PATH = BRAND_LOGO_LOCAL_PATH_LIGHT
 
 export const DEFAULT_NAV_LOGO_HEIGHT = 68
 export const DEFAULT_LOGO_OFFSET_X = 0
@@ -74,11 +85,11 @@ export type BrandLogoSettings = {
 
 export const DEFAULT_BRAND_LOGO_SETTINGS: BrandLogoSettings = {
   url: '',
-  publicId: BRAND_LOGO_PUBLIC_ID,
+  publicId: BRAND_LOGO_PUBLIC_ID_LIGHT,
   height: DEFAULT_NAV_LOGO_HEIGHT,
   offsetX: DEFAULT_LOGO_OFFSET_X,
   offsetY: DEFAULT_LOGO_OFFSET_Y,
-  // White wordmark is transparent — never add plate/glow/shadow wrappers by default
+  // Adaptive logos — never add plate/glow wrappers by default
   glowEnabled: false,
   glowShape: 'oval',
   bgColor: '#0c1222',
@@ -157,11 +168,11 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
   let url = asString(obj.url ?? obj.logoUrl ?? obj.logo_url)
   let publicId = asString(obj.publicId ?? obj.public_id)
 
-  // Upgrade legacy gold-on-black wordmark to the white transparent logo
-  const legacyId = 'wangchukstlogo_usxclz'
-  if (url.includes(legacyId) || publicId === legacyId) {
+  // Upgrade legacy wordmarks to adaptive defaults
+  const legacyIds = ['wangchukstlogo_usxclz', 'wangchuks-logo-white-3d']
+  if (legacyIds.some((id) => url.includes(id) || publicId === id)) {
     url = ''
-    publicId = BRAND_LOGO_PUBLIC_ID
+    publicId = BRAND_LOGO_PUBLIC_ID_LIGHT
   }
 
   return {
@@ -320,41 +331,102 @@ export function brandLogoGlowStyle(settings: BrandLogoSettings): CSSProperties |
 /** @deprecated alias — same as brandLogoGlowStyle */
 export const brandLogoBackdropStyle = brandLogoGlowStyle
 
-export function brandLogoUrl(displayHeightPx: number, dpr = 2): string {
-  const h = Math.max(1, Math.round(displayHeightPx * dpr))
-  const transform = [`c_fit`, `h_${h}`, `q_auto:best`, `f_png`, `e_sharpen:50`].join(',')
-  return `https://res.cloudinary.com/${BRAND_LOGO_CLOUD_NAME}/image/upload/${transform}/${BRAND_LOGO_VERSION}/${BRAND_LOGO_PUBLIC_ID}.png`
-}
-
-export function brandLogoSrcSet(displayHeightPx: number): string {
-  return [1, 2, 3]
-    .map((dpr) => `${brandLogoUrl(displayHeightPx, dpr)} ${dpr}x`)
-    .join(', ')
-}
-
-export function resolveBrandLogoSrc(
-  settings: Pick<BrandLogoSettings, 'url'> | null | undefined,
+function cloudinaryLogoUrl(
+  publicId: string,
+  version: string,
   displayHeightPx: number,
   dpr = 2
 ): string {
-  const custom = settings?.url?.trim()
-  if (!custom) return brandLogoUrl(displayHeightPx, dpr)
+  const h = Math.max(1, Math.round(displayHeightPx * dpr))
+  const transform = [`c_fit`, `h_${h}`, `q_auto:best`, `f_png`, `e_sharpen:50`].join(',')
+  return `https://res.cloudinary.com/${BRAND_LOGO_CLOUD_NAME}/image/upload/${transform}/${version}/${publicId}.png`
+}
 
-  if (custom.includes('res.cloudinary.com')) {
-    const h = Math.max(1, Math.round(displayHeightPx * dpr))
-    return optimizeCloudinaryUrl(custom, { height: h, crop: 'fit' }) || custom
+/** Default (light) logo URL — hero / transparent nav. */
+export function brandLogoUrl(displayHeightPx: number, dpr = 2): string {
+  return brandLogoUrlForVariant('light', displayHeightPx, dpr)
+}
+
+export function brandLogoUrlForVariant(
+  variant: BrandLogoVariant,
+  displayHeightPx: number,
+  dpr = 2
+): string {
+  if (variant === 'dark') {
+    return cloudinaryLogoUrl(
+      BRAND_LOGO_PUBLIC_ID_DARK,
+      BRAND_LOGO_VERSION_DARK,
+      displayHeightPx,
+      dpr
+    )
   }
-  return custom
+  return cloudinaryLogoUrl(
+    BRAND_LOGO_PUBLIC_ID_LIGHT,
+    BRAND_LOGO_VERSION_LIGHT,
+    displayHeightPx,
+    dpr
+  )
+}
+
+export function brandLogoSrcSet(displayHeightPx: number): string {
+  return brandLogoSrcSetForVariant('light', displayHeightPx)
+}
+
+export function brandLogoSrcSetForVariant(
+  variant: BrandLogoVariant,
+  displayHeightPx: number
+): string {
+  return [1, 2, 3]
+    .map((dpr) => `${brandLogoUrlForVariant(variant, displayHeightPx, dpr)} ${dpr}x`)
+    .join(', ')
+}
+
+/**
+ * Resolve logo src.
+ * - Custom CRM URL wins for all variants (single upload).
+ * - Otherwise adaptive light/dark Cloudinary assets.
+ */
+export function resolveBrandLogoSrc(
+  settings: Pick<BrandLogoSettings, 'url'> | null | undefined,
+  displayHeightPx: number,
+  dpr = 2,
+  variant: BrandLogoVariant = 'light'
+): string {
+  const custom = settings?.url?.trim()
+  if (custom) {
+    // Legacy gold / white-3d URLs → adaptive defaults
+    if (
+      custom.includes('wangchukstlogo_usxclz') ||
+      custom.includes('wangchuks-logo-white-3d')
+    ) {
+      return brandLogoUrlForVariant(variant, displayHeightPx, dpr)
+    }
+    if (custom.includes('res.cloudinary.com')) {
+      const h = Math.max(1, Math.round(displayHeightPx * dpr))
+      return optimizeCloudinaryUrl(custom, { height: h, crop: 'fit' }) || custom
+    }
+    return custom
+  }
+  return brandLogoUrlForVariant(variant, displayHeightPx, dpr)
 }
 
 export function resolveBrandLogoSrcSet(
   settings: Pick<BrandLogoSettings, 'url'> | null | undefined,
-  displayHeightPx: number
+  displayHeightPx: number,
+  variant: BrandLogoVariant = 'light'
 ): string | undefined {
   const custom = settings?.url?.trim()
-  if (!custom) return brandLogoSrcSet(displayHeightPx)
-  if (!custom.includes('res.cloudinary.com')) return undefined
-  return [1, 2, 3]
-    .map((dpr) => `${resolveBrandLogoSrc(settings, displayHeightPx, dpr)} ${dpr}x`)
-    .join(', ')
+  if (custom) {
+    if (
+      custom.includes('wangchukstlogo_usxclz') ||
+      custom.includes('wangchuks-logo-white-3d')
+    ) {
+      return brandLogoSrcSetForVariant(variant, displayHeightPx)
+    }
+    if (!custom.includes('res.cloudinary.com')) return undefined
+    return [1, 2, 3]
+      .map((dpr) => `${resolveBrandLogoSrc(settings, displayHeightPx, dpr, variant)} ${dpr}x`)
+      .join(', ')
+  }
+  return brandLogoSrcSetForVariant(variant, displayHeightPx)
 }
