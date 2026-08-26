@@ -25,10 +25,12 @@ export const BRAND_LOGO_LOCAL_PATH_LIGHT = '/brand/wangchuks-logo-light.png'
 export const BRAND_LOGO_LOCAL_PATH_DARK = '/brand/wangchuks-logo-dark.png'
 export const BRAND_LOGO_LOCAL_PATH = BRAND_LOGO_LOCAL_PATH_LIGHT
 
-export const DEFAULT_NAV_LOGO_HEIGHT = 56
+export const DEFAULT_NAV_LOGO_HEIGHT = 44
 export const DEFAULT_LOGO_OFFSET_X = 0
 /** Keep logo inside the nav bar — hanging into heroes caused contrast failures. */
 export const DEFAULT_LOGO_OFFSET_Y = 0
+/** Public nav bar is h-12 (48px); keep the mark inside it. */
+export const MAX_NAV_LOGO_HEIGHT = 48
 
 export type BrandLogoGlowShape = 'circle' | 'oval' | 'rounded' | 'pill' | 'square'
 export type BrandLogoBgMode = 'solid' | 'gradient'
@@ -179,7 +181,12 @@ export function normalizeBrandLogoSettings(raw: unknown): BrandLogoSettings {
   return {
     url,
     publicId,
-    height: clamp(asNumber(obj.height ?? obj.navHeight, d.height), 24, 200),
+    height: (() => {
+      const n = clamp(asNumber(obj.height ?? obj.navHeight, d.height), 24, 200)
+      // Legacy oversized marks (57–68) overflowed the 48px nav into the hero
+      if (n >= 57 && n <= 72) return DEFAULT_NAV_LOGO_HEIGHT
+      return Math.min(n, MAX_NAV_LOGO_HEIGHT)
+    })(),
     offsetX: clamp(asNumber(obj.offsetX ?? obj.horizontal, d.offsetX), -200, 200),
     offsetY: (() => {
       const n = clamp(asNumber(obj.offsetY ?? obj.vertical, d.offsetY), -200, 200)

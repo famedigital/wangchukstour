@@ -136,7 +136,10 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                 height={logoHeight}
                 priority
                 variant={navSolid ? 'dark' : 'light'}
-                className="w-auto transition-opacity duration-300 group-hover:opacity-90"
+                className={cn(
+                  'w-auto transition-opacity duration-300 group-hover:opacity-90',
+                  !navSolid && 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]'
+                )}
                 style={{ height: logoHeight }}
               />
             </BrandLogoGlow>
@@ -248,7 +251,10 @@ export function Navigation({ forceSolid = false }: { forceSolid?: boolean }) {
                     height={mobileLogoHeight}
                     priority
                     variant={navSolid || mobileMenuOpen ? 'dark' : 'light'}
-                    className="w-auto"
+                    className={cn(
+                      'w-auto',
+                      !(navSolid || mobileMenuOpen) && 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]'
+                    )}
                     style={{ height: mobileLogoHeight }}
                   />
                 </span>
