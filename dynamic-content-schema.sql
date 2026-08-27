@@ -148,10 +148,10 @@ INSERT INTO content_pages (page_type, content, metadata) VALUES (
       "backgroundImage": "https://res.cloudinary.com/hckgrdeh/image/upload/v1782965945/punakhadzong_xkcrcu.jpg"
     },
     "contactInfo": {
-      "email": "info@wangchuktour.com",
-      "phone": "+975 2 327654",
-      "address": "Thimphu, Bhutan",
-      "whatsapp": "+975 17 00 00 00"
+      "email": "sangayrho@gmail.com / nwangchuk@gmail.com",
+      "phone": "+97577889283 / +97517645738",
+      "address": "Changangkha, Thimphu, Bhutan",
+      "whatsapp": "+97577889283 / +97517645738"
     },
     "officeHours": {
       "weekdays": "9:00 AM - 6:00 PM",

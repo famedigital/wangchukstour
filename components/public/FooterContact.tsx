@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import {
   CONTACT_INFO_DEFAULTS,
+  emailToMailtoHref,
   mergeContactContent,
   phoneToTelHref,
   type ContactInfo,
@@ -38,7 +39,7 @@ export function FooterContact() {
   return (
     <>
       <a
-        href={`mailto:${contact.email}`}
+        href={emailToMailtoHref(contact.email)}
         className="flex items-center gap-2 text-secondary-foreground/60 transition-colors hover:text-accent"
       >
         <Mail className="h-4 w-4" />

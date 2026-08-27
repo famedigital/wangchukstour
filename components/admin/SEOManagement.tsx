@@ -69,7 +69,7 @@ export function SEOManagement() {
     site_tagline: 'Discover the Last Shangri-La',
     site_description: 'Experience authentic Bhutanese culture, breathtaking Himalayan landscapes, and spiritual journeys that will transform your soul.',
     site_url: 'https://wangchuktour.com',
-    contact_email: 'info@wangchuktour.com',
+    contact_email: 'sangayrho@gmail.com / nwangchuk@gmail.com',
     contact_phone: '+975 2 327654',
     contact_address: 'Thimphu, Bhutan',
     contact_city: 'Thimphu',

@@ -476,7 +476,7 @@ INSERT INTO site_settings (key, value, category, description, is_public) VALUES
   ('site_name', '"Wangchuks Bhutan Tours & Treks"', 'general', 'Site name', true),
   ('site_tagline', '"Discover the Last Shangri-La"', 'general', 'Site tagline', true),
   ('site_description', '"Experience authentic Bhutanese culture, breathtaking Himalayan landscapes, and spiritual journeys that will transform your soul."', 'general', 'Site description for SEO', true),
-  ('contact_email', '"info@wangchuktour.com"', 'general', 'Main contact email', true),
+  ('contact_email', '"sangayrho@gmail.com / nwangchuk@gmail.com"', 'general', 'Main contact email', true),
   ('contact_phone', '"+975 2 327654"', 'general', 'Main contact phone', true),
   ('contact_address', '"Thimphu, Bhutan"', 'general', 'Business address', true)
 ON CONFLICT (key) DO NOTHING;
