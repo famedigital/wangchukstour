@@ -27,6 +27,8 @@ import {
   readShowPrice,
   syncShowPriceKeywords,
   HIDE_PRICE_KEYWORD,
+  formatInclusionLabel,
+  normalizeInclusionValue,
 } from '@/lib/tour-options';
 
 function CategorySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -163,8 +165,12 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
     thumbnail_url: tour?.thumbnail_url || '',
     gallery_urls: tour?.gallery_urls || [],
     highlights: Array.isArray(tour?.highlights) ? tour.highlights : [],
-    included_items: Array.isArray(tour?.included_items) ? tour.included_items : [],
-    excluded_items: Array.isArray(tour?.excluded_items) ? tour.excluded_items : [],
+    included_items: Array.isArray(tour?.included_items)
+      ? tour.included_items.map((item: string) => normalizeInclusionValue(String(item)))
+      : [],
+    excluded_items: Array.isArray(tour?.excluded_items)
+      ? tour.excluded_items.map((item: string) => normalizeInclusionValue(String(item)))
+      : [],
     is_featured: tour?.is_featured || false,
     is_active: tour?.is_active ?? true,
     is_published: tour?.is_published ?? true,
@@ -211,8 +217,12 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
       const payload = {
         ...formData,
         highlights: formData.highlights.filter((h: string) => h?.trim()),
-        included_items: formData.included_items.filter((h: string) => h?.trim()),
-        excluded_items: formData.excluded_items.filter((h: string) => h?.trim()),
+        included_items: formData.included_items
+          .filter((h: string) => h?.trim())
+          .map((h: string) => normalizeInclusionValue(h)),
+        excluded_items: formData.excluded_items
+          .filter((h: string) => h?.trim())
+          .map((h: string) => normalizeInclusionValue(h)),
         gallery_urls: formData.gallery_urls.filter((u: string) => u?.trim()),
         meta_keywords: syncShowPriceKeywords(formData.meta_keywords, formData.show_price),
         show_price: formData.show_price,
@@ -357,10 +367,11 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
   };
 
   const toggleInclusionItem = (listField: 'included_items' | 'excluded_items', item: string) => {
-    const current = formData[listField] as string[];
-    const next = current.includes(item)
-      ? current.filter((v) => v !== item)
-      : [...current, item];
+    const current = (formData[listField] as string[]).map(normalizeInclusionValue);
+    const normalized = normalizeInclusionValue(item);
+    const next = current.includes(normalized)
+      ? current.filter((v) => normalizeInclusionValue(v) !== normalized)
+      : [...current, normalized];
     updateField(listField, next);
   };
 
@@ -1017,7 +1028,8 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
                       <label className="mb-3 block text-sm font-medium">Included Items</label>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {TOUR_INCLUSION_OPTIONS.map((item) => {
-                          const checked = formData.included_items.includes(item);
+                          const normalizedList = formData.included_items.map(normalizeInclusionValue);
+                          const checked = normalizedList.includes(item);
                           return (
                             <label
                               key={`inc-${item}`}
@@ -1042,17 +1054,20 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
                       </div>
                       {/* Custom extras beyond the preset list */}
                       {formData.included_items
+                        .map((item: string) => normalizeInclusionValue(item))
                         .filter((item: string) => !(TOUR_INCLUSION_OPTIONS as readonly string[]).includes(item))
                         .map((item: string) => (
                           <div key={`inc-custom-${item}`} className="mt-2 flex items-center gap-2 text-sm">
                             <Check className="size-4 text-green-600" />
-                            <span className="flex-1">{item}</span>
+                            <span className="flex-1">{formatInclusionLabel(item)}</span>
                             <button
                               type="button"
                               onClick={() =>
                                 updateField(
                                   'included_items',
-                                  formData.included_items.filter((v: string) => v !== item)
+                                  formData.included_items.filter(
+                                    (v: string) => normalizeInclusionValue(v) !== item
+                                  )
                                 )
                               }
                               className="rounded-lg p-2 text-red-600 hover:bg-red-50"
@@ -1067,7 +1082,8 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
                       <label className="mb-3 block text-sm font-medium">Excluded Items</label>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {TOUR_INCLUSION_OPTIONS.map((item) => {
-                          const checked = formData.excluded_items.includes(item);
+                          const normalizedList = formData.excluded_items.map(normalizeInclusionValue);
+                          const checked = normalizedList.includes(item);
                           return (
                             <label
                               key={`exc-${item}`}
@@ -1091,17 +1107,20 @@ export function TourForm({ tour, onSubmit, onCancel }: TourFormProps) {
                         })}
                       </div>
                       {formData.excluded_items
+                        .map((item: string) => normalizeInclusionValue(item))
                         .filter((item: string) => !(TOUR_INCLUSION_OPTIONS as readonly string[]).includes(item))
                         .map((item: string) => (
                           <div key={`exc-custom-${item}`} className="mt-2 flex items-center gap-2 text-sm">
                             <X className="size-4 text-red-600" />
-                            <span className="flex-1">{item}</span>
+                            <span className="flex-1">{formatInclusionLabel(item)}</span>
                             <button
                               type="button"
                               onClick={() =>
                                 updateField(
                                   'excluded_items',
-                                  formData.excluded_items.filter((v: string) => v !== item)
+                                  formData.excluded_items.filter(
+                                    (v: string) => normalizeInclusionValue(v) !== item
+                                  )
                                 )
                               }
                               className="rounded-lg p-2 text-red-600 hover:bg-red-50"

@@ -23,7 +23,7 @@ export const ACCOMMODATION_OPTIONS = [
 ] as const;
 
 export const TOUR_INCLUSION_OPTIONS = [
-  'SDF',
+  'Government Levy (SDF)',
   'Rooms',
   'Breakfast & dinner',
   'All meals',
@@ -33,6 +33,21 @@ export const TOUR_INCLUSION_OPTIONS = [
   'Cars',
   'Drop & pickup',
 ] as const;
+
+/** Display label for inclusions — maps legacy stored "SDF" for clients. */
+export function formatInclusionLabel(item: string): string {
+  const trimmed = String(item || '').trim();
+  if (!trimmed) return trimmed;
+  if (/^SDF$/i.test(trimmed) || /^Sustainable Development Fee\s*\(SDF\)$/i.test(trimmed)) {
+    return 'Government Levy (SDF)';
+  }
+  return trimmed;
+}
+
+/** Normalize inclusion values when saving / comparing (legacy SDF → new label). */
+export function normalizeInclusionValue(item: string): string {
+  return formatInclusionLabel(item);
+}
 
 export const TOUR_HIGHLIGHT_OPTIONS = [
   "Visit Tiger's Nest Monastery",

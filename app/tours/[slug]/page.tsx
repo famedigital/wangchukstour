@@ -7,7 +7,7 @@ import { TourGallery } from '@/components/public/TourGallery';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { buttonVariants } from '@/components/ui/button';
 import { getTourBySlug, Tour } from '@/lib/database';
-import { formatTourPrice, isTourPriceVisible } from '@/lib/tour-options';
+import { formatTourPrice, isTourPriceVisible, formatInclusionLabel } from '@/lib/tour-options';
 import { buildSocialMetadata, SITE_NAME } from '@/lib/seo';
 import { normalizeCategoryKey } from '@/lib/tour-category';
 import { cn } from '@/lib/utils';
@@ -68,6 +68,80 @@ function categoryLabel(category?: string | null) {
   if (key === 'international') return 'International';
   if (key === 'regional') return 'Regional';
   return category || 'Tour';
+}
+
+const ITINERARY_META_LABEL =
+  /^(Distance|Trekking Time|Difficulty|Campsite Altitude|Altitude|Elevation)\s*:/i;
+
+const ITINERARY_META_SPLIT =
+  /(?=(?:Distance|Trekking Time|Difficulty|Campsite Altitude|Altitude|Elevation)\s*:)/i;
+
+/** Split leading trek stats from narrative so they render as a stacked list. */
+function splitItineraryDescription(description: string): {
+  metaLines: string[];
+  body: string;
+} {
+  const raw = String(description || '');
+  const lines = raw.split(/\r?\n/);
+  const metaLines: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) {
+      if (metaLines.length > 0) {
+        i += 1;
+        continue;
+      }
+      break;
+    }
+
+    // One line with several labels run together (newlines previously collapsed)
+    if (ITINERARY_META_LABEL.test(line) && ITINERARY_META_SPLIT.test(line.slice(1))) {
+      const parts = line
+        .split(ITINERARY_META_SPLIT)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const allMeta = parts.every((p) => ITINERARY_META_LABEL.test(p));
+      if (allMeta && parts.length > 1) {
+        metaLines.push(...parts);
+        i += 1;
+        continue;
+      }
+    }
+
+    if (ITINERARY_META_LABEL.test(line)) {
+      metaLines.push(line);
+      i += 1;
+      continue;
+    }
+    break;
+  }
+
+  const body = lines.slice(i).join('\n').trim();
+  return { metaLines, body };
+}
+
+function ItineraryDayDescription({ description }: { description: string }) {
+  const { metaLines, body } = splitItineraryDescription(description);
+  if (!metaLines.length && !body) return null;
+
+  return (
+    <div className="space-y-3">
+      {metaLines.length > 0 && (
+        <ul className="space-y-1 text-sm text-muted-foreground">
+          {metaLines.map((line) => (
+            <li key={line} className="leading-snug">
+              {line}
+            </li>
+          ))}
+        </ul>
+      )}
+      {body ? (
+        <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground/80">{body}</p>
+      ) : null}
+    </div>
+  );
 }
 
 /** Render long_description with ✓ lines as checklist rows. */
@@ -142,12 +216,12 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
     );
   }
 
-  const includedItems = (tour.included_items || tour.inclusions || []).filter(
-    (item): item is string => Boolean(item && String(item).trim())
-  );
-  const excludedItems = (tour.excluded_items || tour.exclusions || []).filter(
-    (item): item is string => Boolean(item && String(item).trim())
-  );
+  const includedItems = (tour.included_items || tour.inclusions || [])
+    .filter((item): item is string => Boolean(item && String(item).trim()))
+    .map((item) => formatInclusionLabel(String(item)));
+  const excludedItems = (tour.excluded_items || tour.exclusions || [])
+    .filter((item): item is string => Boolean(item && String(item).trim()))
+    .map((item) => formatInclusionLabel(String(item)));
   const galleryUrls = (tour.gallery_urls || []).filter(
     (url): url is string => Boolean(url && String(url).trim())
   );
@@ -394,9 +468,7 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
                                 )}
                               </div>
                               {day.description && (
-                                <p className="text-base leading-relaxed text-foreground/80">
-                                  {day.description}
-                                </p>
+                                <ItineraryDayDescription description={day.description} />
                               )}
                               <div className="flex flex-wrap gap-4 pt-1 text-sm text-muted-foreground">
                                 {day.meals && (

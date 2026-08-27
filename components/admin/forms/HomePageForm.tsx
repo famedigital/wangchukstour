@@ -48,7 +48,7 @@ export function HomePageForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           pageType: 'home',
-          content,
+          content: mergeHomeContent(content),
           metadata: {
             seoTitle: 'Homepage',
             seoDescription: 'Homepage sections including Quick answers and The Wangchuks Difference',

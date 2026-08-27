@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Inter, Playfair_Display, Geist } from "next/font/google";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { WhatsAppFloatingButton } from "@/components/public/WhatsAppFloatingButton";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import {
@@ -118,6 +119,7 @@ export default function RootLayout({
         <TooltipProvider>
           {children}
         </TooltipProvider>
+        <WhatsAppFloatingButton />
         <Toaster richColors position="top-right" />
       </body>
     </html>

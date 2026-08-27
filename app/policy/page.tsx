@@ -73,7 +73,7 @@ export default function PolicyPage() {
                         <li>• Transportation within Bhutan</li>
                         <li>• Licensed English-speaking guide</li>
                         <li>• All permits and entrance fees</li>
-                        <li>• Sustainable Development Fee (SDF)</li>
+                        <li>• Sustainable Development Fee / Government Levy (SDF)</li>
                       </ul>
                     </div>
 

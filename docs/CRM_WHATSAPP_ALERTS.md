@@ -88,6 +88,10 @@ SMTP is preferred when both are set.
 
 Alerts never block the customer form — if WhatsApp fails, the lead is still saved in CRM.
 
+Duplicate prevention: the server skips a second WhatsApp send to the same number with the same message text within 60 seconds (covers double form submits).
+
+**Customer “Hi” → two auto-replies:** that is not CallMeBot CRM alerts. CallMeBot only texts staff when a website form is submitted. If a guest messaging your business WhatsApp gets two greeting messages (often with slight brand wording differences like `&` vs `and`), turn off one of **Greeting message** or **Away message** in the WhatsApp Business app / Meta Business Suite so only one reply fires.
+
 ## Optional env toggles
 
 ```

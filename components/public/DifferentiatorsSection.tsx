@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { HomeContent } from '@/lib/content/home';
-import { HOME_DEFAULTS } from '@/lib/content/home';
+import { HOME_DEFAULTS, differentiatorTitleWords } from '@/lib/content/home';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Heart,
@@ -50,14 +50,17 @@ export function DifferentiatorsSection({
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12">
         {section.items.map((item, index) => {
           const Icon = ICON_MAP[item.icon] || Star;
+          const words = differentiatorTitleWords(item.title);
           return (
             <ScrollReveal key={`${item.title}-${index}`} direction="up" delay={index * 0.04}>
               <div className="group text-center transition-transform duration-200 hover:-translate-y-1">
                 <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-xl bg-primary/10">
                   <Icon className="size-7 text-primary" />
                 </div>
-                <h3 className="font-heading mb-3 text-lg font-semibold transition-colors group-hover:text-primary">
-                  {item.title}
+                <h3 className="font-heading mb-3 flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-lg font-semibold uppercase !tracking-[0.12em] transition-colors group-hover:text-primary">
+                  {words.map((word, wordIndex) => (
+                    <span key={`${word}-${wordIndex}`}>{word}</span>
+                  ))}
                 </h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>
               </div>

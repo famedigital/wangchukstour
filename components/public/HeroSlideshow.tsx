@@ -63,18 +63,18 @@ function HeroContent({
   titleColor: string;
 }) {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-4 sm:space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-2"
       >
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-white/70">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/70 sm:text-sm">
           {brandName}
         </p>
         <h1
-          className="font-accent text-4xl font-medium tracking-tight sm:text-5xl md:text-6xl lg:text-[3.5rem] lg:leading-[1.1]"
+          className="font-accent text-2xl font-medium tracking-tight sm:text-4xl md:text-5xl lg:text-[3.25rem] lg:leading-[1.1]"
           style={{ color: titleColor }}
         >
           {headline}
@@ -83,7 +83,7 @@ function HeroContent({
 
       {tagline && (
         <motion.p
-          className="max-w-lg text-base leading-relaxed text-white/80 sm:text-lg"
+          className="max-w-lg text-sm leading-relaxed text-white/80 sm:text-base md:text-lg"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.08, duration: 0.3 }}

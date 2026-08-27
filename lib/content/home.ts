@@ -100,6 +100,96 @@ import {
 
 const ALLOWED_ICONS = new Set(['Heart', 'Shield', 'Mountain', 'Clock', 'Users', 'Compass', 'Star', 'Globe'])
 
+/** Longest-first words used to restore spaces in smashed ALLCAPS CMS titles. */
+const TITLE_WORDS = [
+  'SUSTAINABLE',
+  'EXPERIENCES',
+  'PERSONALIZED',
+  'EXPERTISE',
+  'AUTHENTIC',
+  'TOURISM',
+  'SUPPORT',
+  'ALWAYS',
+  'EXPERT',
+  'EXTRA',
+  'LOCAL',
+  'GUIDES',
+  'SERVICE',
+  'CHOOSE',
+  'MILE',
+  'HOUR',
+  'FROM',
+  'YOUR',
+  'FOR',
+  'THE',
+  'AND',
+  'OUR',
+  'YOU',
+  '24/7',
+  '24',
+  '7',
+].sort((a, b) => b.length - a.length || a.localeCompare(b))
+
+
+const SMASHED_TITLE_FIXES: Record<string, string> = {
+  SUSTAINABLETOURISM: 'Sustainable Tourism',
+  ALWAYSEXTRAMILEFORSUPPORT: 'Always Extra Mile for Support',
+  ALWAYSEXTRAMILEFOR: 'Always Extra Mile for',
+  LOCALEXPERTISE: 'Local Expertise',
+  AUTHENTICEXPERIENCES: 'Authentic Experiences',
+  '247SUPPORT': '24/7 Support',
+}
+
+function titleCaseWord(word: string): string {
+  if (/^\d/.test(word)) return word
+  const lower = word.toLowerCase()
+  if (['for', 'and', 'the', 'of', 'to', 'a'].includes(lower)) return lower
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+}
+
+function greedySplitCompact(compact: string): string | null {
+  const rest0 = compact.toUpperCase()
+  const parts: string[] = []
+  let rest = rest0
+  while (rest.length > 0) {
+    const word = TITLE_WORDS.find((w) => rest.startsWith(w))
+    if (!word) return null
+    parts.push(word)
+    rest = rest.slice(word.length)
+  }
+  return parts.map(titleCaseWord).join(' ')
+}
+
+/**
+ * Restore word spaces in Why Choose Us titles (CMS often saves ALLCAPS with no gaps).
+ */
+export function normalizeDifferentiatorTitle(raw: string): string {
+  const trimmed = String(raw || '')
+    .replace(/[\u00A0\u2000-\u200B\u202F\uFEFF]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!trimmed) return trimmed
+
+  const compactKey = trimmed.replace(/[\s/_-]+/g, '').toUpperCase()
+  if (SMASHED_TITLE_FIXES[compactKey]) return SMASHED_TITLE_FIXES[compactKey]
+
+  const fromCompact = greedySplitCompact(compactKey)
+  if (fromCompact && compactKey.length > 6) return fromCompact
+
+  const spacedCamel = trimmed.replace(/([a-z])([A-Z])/g, '$1 $2')
+  return spacedCamel
+    .replace(/\bALWAYSEXTRA\b/gi, 'Always Extra')
+    .replace(/\bSUSTAINABLETOURISM\b/gi, 'Sustainable Tourism')
+    .replace(/\bLOCALEXPERTISE\b/gi, 'Local Expertise')
+    .replace(/\bAUTHENTICEXPERIENCES\b/gi, 'Authentic Experiences')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function differentiatorTitleWords(raw: string): string[] {
+  return normalizeDifferentiatorTitle(raw).split(/\s+/).filter(Boolean)
+}
+
 function asString(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.trim() ? value : fallback
 }
@@ -109,7 +199,7 @@ function mergeItem(raw: unknown, fallback: HomeDifferentiator): HomeDifferentiat
   const icon = asString(row.icon, fallback.icon)
   return {
     icon: ALLOWED_ICONS.has(icon) ? icon : fallback.icon,
-    title: asString(row.title, fallback.title),
+    title: normalizeDifferentiatorTitle(asString(row.title, fallback.title)),
     description: asString(row.description, fallback.description),
   }
 }
